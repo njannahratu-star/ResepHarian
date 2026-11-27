@@ -3,3 +3,6 @@
 - [x] T-001: Konfigurasi Gradle, Version Catalog, BuildConfig (`MEALDB_API_KEY`), `.gitignore`, dan verifikasi build `./gradlew assembleDebug`
 - [x] T-002: Tema Material 3 (terang dan gelap), strings dasar, dan kerangka MainActivity edge-to-edge
 - [x] T-003: Hilt dan fondasi `core` (`ResepHarianApp`, `MainActivity` `@AndroidEntryPoint`, `AppResult`, `AppError`, `DispatcherProvider`, `DispatcherModule`, `AppResultTest`, serta `hilt = "2.60.1"`)
+- [x] T-004: Navigasi (`Routes`, `AppNavGraph` + bottom nav 5 tab) dan layar kerangka S01–S14 (`feature/*`, `strings.xml`, ikon vector lokal)
+- [x] T-005: Pasang Firebase (Auth, Firestore, Crashlytics, `google-services` `4.6.0`, `firebase-crashlytics` `3.0.8`, serta konfirmasi provider aktif)
+- [x] T-010: Entity Room (`RecipeEntity`, `RecipeIngredientEntity`, `FavoriteEntity`, `ShoppingRecipeEntity`, `ShoppingItemEntity`, `ShoppingItemSourceEntity`, `TranslationCacheEntity`), `AppDatabase` v1 (`exportSchema = true`), `DatabaseModule`, dan schema JSON `app/schemas/.../1.json`

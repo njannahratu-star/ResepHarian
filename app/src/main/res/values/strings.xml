@@ -1,4 +1,27 @@
 <resources>
     <string name="app_name">ResepHarian</string>
     <string name="main_welcome_message">Selamat datang di ResepHarian</string>
+
+    <!-- Judul layar S01-S14 -->
+    <string name="auth_splash_title">ResepHarian</string>
+    <string name="auth_login_title">Masuk</string>
+    <string name="auth_register_title">Daftar Akun</string>
+    <string name="auth_forgot_password_title">Lupa Kata Sandi</string>
+    <string name="home_title">Beranda</string>
+    <string name="search_result_title">Daftar Resep</string>
+    <string name="detail_title">Detail Resep</string>
+    <string name="detail_cook_mode_title">Mode Masak</string>
+    <string name="favorite_title">Favorit</string>
+    <string name="shopping_title">Daftar Belanja</string>
+    <string name="my_recipes_title">Resep Saya</string>
+    <string name="my_recipes_form_title">Form Resep</string>
+    <string name="settings_profile_title">Profil &amp; Pengaturan</string>
+    <string name="settings_about_title">Tentang Aplikasi</string>
+
+    <!-- Label bottom navigation -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_favorite">Favorit</string>
+    <string name="nav_shopping">Belanja</string>
+    <string name="nav_my_recipes">Resep Saya</string>
+    <string name="nav_profile">Profil</string>
 </resources>
