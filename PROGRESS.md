@@ -17,3 +17,4 @@
 - [x] T-016d: Kamus bahan gelombang 3 (`dictionary_ingredients_id.json` total 150 entri bumbu, rempah, bahan pokok dan `IngredientDictionaryTest`)
 - [x] T-017: Model domain murni, 5 interface repository, mapper entity ↔ domain, penggantian `RecipeSummary` sementara, dan `LocalMapperTest`
 - [x] T-018: `RecipeRepositoryImpl`, `RepositoryModule`, pembersihan cache awal di `ResepHarianApp`, dan `RecipeRepositoryImplTest`
+- [x] T-020: Komponen status (`LoadingView`, `EmptyView`, `ErrorView`, `OfflineBanner`), `ConnectivityObserver`, `ACCESS_NETWORK_STATE`, dan tes string/logika murni
