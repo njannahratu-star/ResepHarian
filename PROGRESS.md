@@ -12,3 +12,4 @@
 - [x] T-014: MeasureParser (`MeasureParser.scale`, format hasil, pengecualian rentang/non-angka, dan `MeasureParserTest`)
 - [x] T-015: MealMapper (`MealMapper`, `MappedMeal`, `RecipeSummary` sementara, dan `MealMapperTest`)
 - [x] T-016a: Kamus satuan (`dictionary_units_id.json` dan `UnitDictionaryTest`)
+- [x] T-016b: Kamus bahan gelombang 1 (`dictionary_ingredients_id.json` 50 entri protein hewani dan `IngredientDictionaryTest`)
