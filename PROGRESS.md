@@ -7,3 +7,4 @@
 - [x] T-005: Pasang Firebase (Auth, Firestore, Crashlytics, `google-services` `4.6.0`, `firebase-crashlytics` `3.0.8`, serta konfirmasi provider aktif)
 - [x] T-010: Entity Room (`RecipeEntity`, `RecipeIngredientEntity`, `FavoriteEntity`, `ShoppingRecipeEntity`, `ShoppingItemEntity`, `ShoppingItemSourceEntity`, `TranslationCacheEntity`), `AppDatabase` v1 (`exportSchema = true`), `DatabaseModule`, dan schema JSON `app/schemas/.../1.json`
 - [x] T-011: DAO Room (`RecipeDao`, `FavoriteDao`, `ShoppingDao`, `TranslationCacheDao`), provider DAO di `DatabaseModule`, dan tes instrumen `DaoIntegrationTest`
+- [x] T-012: Klien Retrofit TheMealDB (`MealDbApi`, DTO, `NetworkModule`, pemetaan `AppError`, tes MockWebServer)
