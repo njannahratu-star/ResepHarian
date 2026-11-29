@@ -11,9 +11,16 @@ import java.io.File
 class IngredientDictionaryTest {
 
     @Test
-    fun `JSON kamus bahan valid tepat 50 entri dan tidak ada kunci ganda`() {
+    fun `JSON kamus bahan valid tepat 100 entri dan tidak ada kunci ganda`() {
         val entries = parseDictionaryWithUniqueKeys()
-        assertEquals(50, entries.size)
+        assertEquals(100, entries.size)
+        assertEquals("ayam", entries["chicken"])
+        assertEquals("wortel", entries["carrot"])
+        assertEquals("kentang", entries["potato"])
+        assertEquals("tomat", entries["tomato"])
+        assertEquals("bawang bombai", entries["onion"])
+        assertEquals("jamur", entries["mushroom"])
+        assertEquals("kacang arab", entries["chickpea"])
     }
 
     @Test
