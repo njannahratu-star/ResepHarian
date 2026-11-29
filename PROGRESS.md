@@ -13,3 +13,4 @@
 - [x] T-015: MealMapper (`MealMapper`, `MappedMeal`, `RecipeSummary` sementara, dan `MealMapperTest`)
 - [x] T-016a: Kamus satuan (`dictionary_units_id.json` dan `UnitDictionaryTest`)
 - [x] T-016b: Kamus bahan gelombang 1 (`dictionary_ingredients_id.json` 50 entri protein hewani dan `IngredientDictionaryTest`)
+- [x] T-016c: Kamus bahan gelombang 2 (`dictionary_ingredients_id.json` total 100 entri sayur, buah, umbi, jamur, kacang-kacangan dan `IngredientDictionaryTest`)
