@@ -24,4 +24,14 @@
     <string name="nav_shopping">Belanja</string>
     <string name="nav_my_recipes">Resep Saya</string>
     <string name="nav_profile">Profil</string>
+
+    <!-- Status dan komponen umum -->
+    <string name="common_loading_message">Memuat data…</string>
+    <string name="common_empty_title">Belum ada data</string>
+    <string name="common_empty_icon_description">Ikon data kosong</string>
+    <string name="common_error_title">Gagal memuat</string>
+    <string name="common_retry_button">Coba lagi</string>
+    <string name="common_error_icon_description">Ikon kesalahan</string>
+    <string name="status_offline_banner">Anda sedang offline</string>
+    <string name="status_offline_icon_description">Ikon tidak ada koneksi internet</string>
 </resources>
