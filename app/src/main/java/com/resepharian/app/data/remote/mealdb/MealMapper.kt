@@ -6,7 +6,7 @@ import com.resepharian.app.data.local.entity.RecipeIngredientEntity
 import com.resepharian.app.data.remote.mealdb.dto.MealDto
 import com.resepharian.app.data.remote.mealdb.dto.MealFilterResponse
 import com.resepharian.app.data.remote.mealdb.dto.MealSummaryDto
-import com.resepharian.app.data.remote.mealdb.dto.RecipeSummary
+import com.resepharian.app.domain.model.RecipeSummary
 
 /**
  * Hasil pemetaan satu [MealDto] menjadi [RecipeEntity] beserta daftar [RecipeIngredientEntity]-nya.
