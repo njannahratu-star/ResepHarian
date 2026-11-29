@@ -1,0 +1,21 @@
+package com.resepharian.app.core.di
+
+import com.resepharian.app.data.repository.RecipeRepositoryImpl
+import com.resepharian.app.domain.repository.RecipeRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/**
+ * Modul Hilt untuk mengikat implementasi repository ke kontrak pada lapisan domain.
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindRecipeRepository(impl: RecipeRepositoryImpl): RecipeRepository
+}
