@@ -18,3 +18,4 @@
 - [x] T-017: Model domain murni, 5 interface repository, mapper entity ↔ domain, penggantian `RecipeSummary` sementara, dan `LocalMapperTest`
 - [x] T-018: `RecipeRepositoryImpl`, `RepositoryModule`, pembersihan cache awal di `ResepHarianApp`, dan `RecipeRepositoryImplTest`
 - [x] T-020: Komponen status (`LoadingView`, `EmptyView`, `ErrorView`, `OfflineBanner`), `ConnectivityObserver`, `ACCESS_NETWORK_STATE`, dan tes string/logika murni
+- [x] T-021: UseCase pencarian & filter (`SearchRecipes`, `GetCategories`, `GetAreas`, `FilterByCategory`, `FilterByArea`, `GetRandomRecipe`), `QueryTranslator`/`IdentityQueryTranslator`, `TranslationModule`, `SearchUiState`, `SearchViewModel`, dan `SearchViewModelTest`
