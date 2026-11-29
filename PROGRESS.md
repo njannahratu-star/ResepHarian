@@ -8,3 +8,4 @@
 - [x] T-010: Entity Room (`RecipeEntity`, `RecipeIngredientEntity`, `FavoriteEntity`, `ShoppingRecipeEntity`, `ShoppingItemEntity`, `ShoppingItemSourceEntity`, `TranslationCacheEntity`), `AppDatabase` v1 (`exportSchema = true`), `DatabaseModule`, dan schema JSON `app/schemas/.../1.json`
 - [x] T-011: DAO Room (`RecipeDao`, `FavoriteDao`, `ShoppingDao`, `TranslationCacheDao`), provider DAO di `DatabaseModule`, dan tes instrumen `DaoIntegrationTest`
 - [x] T-012: Klien Retrofit TheMealDB (`MealDbApi`, DTO, `NetworkModule`, pemetaan `AppError`, tes MockWebServer)
+- [x] T-013: NameNormalizer (`NameNormalizer.normalize`, pengecualian singularisasi, peta alias bahan, dan `NameNormalizerTest`)
