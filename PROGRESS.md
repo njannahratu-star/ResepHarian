@@ -9,3 +9,4 @@
 - [x] T-011: DAO Room (`RecipeDao`, `FavoriteDao`, `ShoppingDao`, `TranslationCacheDao`), provider DAO di `DatabaseModule`, dan tes instrumen `DaoIntegrationTest`
 - [x] T-012: Klien Retrofit TheMealDB (`MealDbApi`, DTO, `NetworkModule`, pemetaan `AppError`, tes MockWebServer)
 - [x] T-013: NameNormalizer (`NameNormalizer.normalize`, pengecualian singularisasi, peta alias bahan, dan `NameNormalizerTest`)
+- [x] T-014: MeasureParser (`MeasureParser.scale`, format hasil, pengecualian rentang/non-angka, dan `MeasureParserTest`)
