@@ -7,11 +7,16 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.resepharian.app.core.common.AppError
 import com.resepharian.app.core.common.AppResult
 import com.resepharian.app.core.common.DispatcherProvider
+import com.resepharian.app.data.local.dao.FavoriteDao
+import com.resepharian.app.data.local.dao.RecipeDao
+import com.resepharian.app.data.local.dao.ShoppingDao
 import com.resepharian.app.data.remote.firebase.AuthDataSource
 import com.resepharian.app.data.remote.firebase.AuthErrorCode
+import com.resepharian.app.data.remote.firebase.AuthReauthCredential
 import com.resepharian.app.domain.model.UserProfile
 import com.resepharian.app.domain.repository.AuthRepository
 import kotlinx.coroutines.CancellationException
@@ -28,10 +33,39 @@ import javax.inject.Inject
  * Implementasi [AuthRepository] yang membungkus operasi [AuthDataSource] dengan [AppResult]
  * dan memetakan exception Firebase ke [AppError.Auth] atau [AppError.Network].
  */
-class AuthRepositoryImpl @Inject constructor(
+class AuthRepositoryImpl internal constructor(
     private val authDataSource: AuthDataSource,
-    private val dispatcherProvider: DispatcherProvider
+    private val dispatcherProvider: DispatcherProvider,
+    private val clearLocalDataAction: suspend (uid: String) -> Unit
 ) : AuthRepository {
+
+    internal constructor(
+        authDataSource: AuthDataSource,
+        dispatcherProvider: DispatcherProvider
+    ) : this(
+        authDataSource = authDataSource,
+        dispatcherProvider = dispatcherProvider,
+        clearLocalDataAction = {}
+    )
+
+    @Inject
+    constructor(
+        authDataSource: AuthDataSource,
+        favoriteDao: FavoriteDao,
+        shoppingDao: ShoppingDao,
+        recipeDao: RecipeDao,
+        dispatcherProvider: DispatcherProvider
+    ) : this(
+        authDataSource = authDataSource,
+        dispatcherProvider = dispatcherProvider,
+        clearLocalDataAction = { uid ->
+            shoppingDao.deleteAllSourcesByUid(uid)
+            shoppingDao.deleteAllShoppingItemsByUid(uid)
+            shoppingDao.deleteAllShoppingRecipesByUid(uid)
+            favoriteDao.deleteAllByUid(uid)
+            recipeDao.deleteAllUserRecipesByUid(uid)
+        }
+    )
 
     override val currentUser: Flow<UserProfile?> = authDataSource.authState
 
@@ -58,8 +92,41 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun signOut(): AppResult<Unit> =
         executeAuth { authDataSource.signOut() }
 
+    override suspend fun reauthenticateWithEmail(email: String, password: String): AppResult<Unit> =
+        executeAuth {
+            authDataSource.reauthenticate(
+                AuthReauthCredential.EmailPassword(email = email, password = password)
+            )
+        }
+
+    override suspend fun reauthenticateWithGoogle(idToken: String): AppResult<Unit> =
+        executeAuth {
+            authDataSource.reauthenticate(AuthReauthCredential.Google(idToken = idToken))
+        }
+
+    override suspend fun deleteRemoteUserData(uid: String): AppResult<Unit> =
+        executeAuth {
+            val cleanUid = uid.trim()
+            if (cleanUid.isEmpty()) {
+                throw IllegalArgumentException("UID tidak boleh kosong")
+            }
+            authDataSource.deleteUserDocumentTree(cleanUid)
+        }
+
+    override suspend fun clearLocalUserData(uid: String): AppResult<Unit> =
+        executeAuth {
+            val cleanUid = uid.trim()
+            if (cleanUid.isEmpty()) {
+                throw IllegalArgumentException("UID tidak boleh kosong")
+            }
+            clearLocalDataAction(cleanUid)
+        }
+
     override suspend fun deleteAccount(): AppResult<Unit> =
         executeAuth { authDataSource.deleteAccount() }
+
+    override suspend fun getSignInProviders(): Set<String> =
+        authDataSource.getSignInProviders()
 
     private suspend fun <T> executeAuth(block: suspend () -> T): AppResult<T> =
         withContext(dispatcherProvider.io) {
@@ -81,8 +148,20 @@ internal fun Throwable.toAuthAppError(): AppError = when (this) {
     is SocketTimeoutException -> AppError.Timeout
     is UnknownHostException, is ConnectException -> AppError.Network
     is FirebaseAuthException -> mapFirebaseAuthException(this)
+    is FirebaseFirestoreException -> mapFirestoreException(this)
     else -> AppError.Unknown(this)
 }
+
+private fun mapFirestoreException(exception: FirebaseFirestoreException): AppError =
+    when (exception.code) {
+        FirebaseFirestoreException.Code.UNAVAILABLE -> AppError.Network
+        FirebaseFirestoreException.Code.DEADLINE_EXCEEDED -> AppError.Timeout
+        FirebaseFirestoreException.Code.UNAUTHENTICATED,
+        FirebaseFirestoreException.Code.PERMISSION_DENIED ->
+            AppError.Auth(AuthErrorCode.REQUIRES_RECENT_LOGIN)
+
+        else -> AppError.Unknown(exception)
+    }
 
 private fun mapFirebaseAuthException(exception: FirebaseAuthException): AppError {
     val code = exception.errorCode.trim()

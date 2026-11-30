@@ -260,4 +260,18 @@ interface ShoppingDao {
         """
     )
     suspend fun deleteSourceById(uid: String, sourceId: String): Int
+
+    @Query(
+        """
+        DELETE FROM shopping_item_source
+        WHERE itemId IN (SELECT id FROM shopping_item WHERE uid = :uid)
+        """
+    )
+    suspend fun deleteAllSourcesByUid(uid: String): Int
+
+    @Query("DELETE FROM shopping_item WHERE uid = :uid")
+    suspend fun deleteAllShoppingItemsByUid(uid: String): Int
+
+    @Query("DELETE FROM shopping_recipe WHERE uid = :uid")
+    suspend fun deleteAllShoppingRecipesByUid(uid: String): Int
 }

@@ -260,7 +260,11 @@ fun AppNavGraph(
                 )
             }
             composable(route = Routes.PROFILE) {
-                ProfileScreen()
+                ProfileScreen(
+                    onNavigateToLogin = {
+                        navController.navigateToLoginClearingBackStack()
+                    }
+                )
             }
             composable(route = Routes.ABOUT) {
                 AboutScreen()
@@ -282,6 +286,15 @@ private fun NavHostController.navigateToBottomTab(route: String) {
 internal fun NavHostController.navigateToHomeClearingLogin() {
     navigate(Routes.HOME) {
         popUpTo(Routes.LOGIN) {
+            inclusive = true
+        }
+        launchSingleTop = true
+    }
+}
+
+internal fun NavHostController.navigateToLoginClearingBackStack() {
+    navigate(Routes.LOGIN) {
+        popUpTo(graph.id) {
             inclusive = true
         }
         launchSingleTop = true

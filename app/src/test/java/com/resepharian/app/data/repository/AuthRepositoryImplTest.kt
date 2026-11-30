@@ -281,6 +281,12 @@ class AuthRepositoryImplTest {
             stateFlow.value = null
         }
 
+        override suspend fun deleteUserDocumentTree(uid: String) {
+            throwIfPending()
+        }
+
+        override suspend fun getSignInProviders(): Set<String> = setOf("password")
+
         private fun throwIfPending() {
             val error = nextError ?: return
             nextError = null

@@ -27,5 +27,15 @@ interface AuthRepository {
 
     suspend fun signOut(): AppResult<Unit>
 
+    suspend fun reauthenticateWithEmail(email: String, password: String): AppResult<Unit>
+
+    suspend fun reauthenticateWithGoogle(idToken: String): AppResult<Unit>
+
+    suspend fun deleteRemoteUserData(uid: String): AppResult<Unit>
+
+    suspend fun clearLocalUserData(uid: String): AppResult<Unit>
+
     suspend fun deleteAccount(): AppResult<Unit>
+
+    suspend fun getSignInProviders(): Set<String>
 }

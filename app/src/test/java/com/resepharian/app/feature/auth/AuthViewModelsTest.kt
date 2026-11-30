@@ -322,6 +322,20 @@ class AuthViewModelsTest {
 
         override suspend fun signOut(): AppResult<Unit> = AppResult.Success(Unit)
 
+        override suspend fun reauthenticateWithEmail(email: String, password: String): AppResult<Unit> =
+            AppResult.Success(Unit)
+
+        override suspend fun reauthenticateWithGoogle(idToken: String): AppResult<Unit> =
+            AppResult.Success(Unit)
+
+        override suspend fun deleteRemoteUserData(uid: String): AppResult<Unit> =
+            AppResult.Success(Unit)
+
+        override suspend fun clearLocalUserData(uid: String): AppResult<Unit> =
+            AppResult.Success(Unit)
+
         override suspend fun deleteAccount(): AppResult<Unit> = AppResult.Success(Unit)
+
+        override suspend fun getSignInProviders(): Set<String> = setOf("password")
     }
 }

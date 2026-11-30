@@ -106,4 +106,7 @@ interface FavoriteDao {
         """
     )
     suspend fun purgeTombstones(uid: String): Int
+
+    @Query("DELETE FROM favorite WHERE uid = :uid")
+    suspend fun deleteAllByUid(uid: String): Int
 }

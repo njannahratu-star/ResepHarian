@@ -7,6 +7,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import com.resepharian.app.domain.model.UserProfile
 import kotlinx.coroutines.CancellationException
@@ -62,7 +63,11 @@ interface AuthDataSource {
 
     suspend fun reauthenticate(credential: AuthReauthCredential)
 
+    suspend fun deleteUserDocumentTree(uid: String)
+
     suspend fun deleteAccount()
+
+    suspend fun getSignInProviders(): Set<String>
 }
 
 /**
@@ -72,8 +77,22 @@ class FirebaseAuthDataSource internal constructor(
     private val firebaseAuth: FirebaseAuth,
     private val updateDisplayName: suspend (FirebaseUser, String) -> Unit,
     private val writeUserDocument: suspend (uid: String, data: Map<String, Any>) -> Unit,
+    private val deleteUserDocumentTreeAction: suspend (uid: String) -> Unit,
     private val nowMillisProvider: () -> Long
 ) : AuthDataSource {
+
+    internal constructor(
+        firebaseAuth: FirebaseAuth,
+        updateDisplayName: suspend (FirebaseUser, String) -> Unit,
+        writeUserDocument: suspend (uid: String, data: Map<String, Any>) -> Unit,
+        nowMillisProvider: () -> Long
+    ) : this(
+        firebaseAuth = firebaseAuth,
+        updateDisplayName = updateDisplayName,
+        writeUserDocument = writeUserDocument,
+        deleteUserDocumentTreeAction = { },
+        nowMillisProvider = nowMillisProvider
+    )
 
     @Inject
     constructor(
@@ -92,6 +111,20 @@ class FirebaseAuthDataSource internal constructor(
                 .document(uid)
                 .set(data)
                 .awaitUnit()
+        },
+        deleteUserDocumentTreeAction = { uid ->
+            val userDocRef = firestore.collection(COLLECTION_USERS).document(uid)
+            val docRefs = mutableListOf<DocumentReference>()
+            for (subcollection in USER_SUBCOLLECTIONS) {
+                val snapshot = userDocRef.collection(subcollection).get().awaitResult()
+                snapshot.documents.forEach { doc -> docRefs.add(doc.reference) }
+            }
+            docRefs.add(userDocRef)
+            for (chunk in docRefs.chunked(MAX_FIRESTORE_BATCH_SIZE)) {
+                val batch = firestore.batch()
+                chunk.forEach { ref -> batch.delete(ref) }
+                batch.commit().awaitUnit()
+            }
         },
         nowMillisProvider = System::currentTimeMillis
     )
@@ -173,10 +206,23 @@ class FirebaseAuthDataSource internal constructor(
         user.reauthenticate(firebaseCredential).awaitUnit()
     }
 
+    override suspend fun deleteUserDocumentTree(uid: String) {
+        val cleanUid = uid.trim()
+        require(cleanUid.isNotEmpty()) { "UID tidak boleh kosong saat menghapus dokumen Firestore" }
+        deleteUserDocumentTreeAction(cleanUid)
+    }
+
     override suspend fun deleteAccount() {
         val user = requireCurrentUser()
         user.delete().awaitUnit()
     }
+
+    override suspend fun getSignInProviders(): Set<String> =
+        firebaseAuth.currentUser
+            ?.providerData
+            ?.map { it.providerId }
+            ?.toSet()
+            .orEmpty()
 
     private fun requireCurrentUser(): FirebaseUser =
         firebaseAuth.currentUser ?: throw FirebaseAuthInvalidUserException(
@@ -196,6 +242,13 @@ class FirebaseAuthDataSource internal constructor(
         const val FIELD_DISPLAY_NAME = "displayName"
         const val FIELD_EMAIL = "email"
         const val FIELD_CREATED_AT = "createdAt"
+        const val MAX_FIRESTORE_BATCH_SIZE = 450
+        val USER_SUBCOLLECTIONS = listOf(
+            "favorites",
+            "recipes",
+            "shoppingRecipes",
+            "shoppingItems"
+        )
     }
 }
 

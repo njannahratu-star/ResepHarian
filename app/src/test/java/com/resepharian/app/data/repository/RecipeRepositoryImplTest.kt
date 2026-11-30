@@ -354,5 +354,7 @@ class RecipeRepositoryImplTest {
         override suspend fun markSynced(uid: String, recipeKey: String, updatedAt: Long): Int = 0
 
         override suspend fun purgeTombstones(uid: String): Int = 0
+
+        override suspend fun deleteAllUserRecipesByUid(uid: String): Int = 0
     }
 }

@@ -176,4 +176,7 @@ interface RecipeDao {
         """
     )
     suspend fun purgeTombstones(uid: String): Int
+
+    @Query("DELETE FROM recipe WHERE uid = :uid AND source = 'USER'")
+    suspend fun deleteAllUserRecipesByUid(uid: String): Int
 }

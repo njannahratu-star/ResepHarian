@@ -119,4 +119,32 @@
     <string name="auth_google_cancelled">Masuk dengan Google dibatalkan.</string>
     <string name="auth_google_no_credential">Tidak ada akun Google yang tersedia di perangkat ini.</string>
     <string name="auth_google_failed">Gagal masuk dengan Google. Silakan coba lagi.</string>
+
+    <!-- Layar Profil & Pengaturan (S13) -->
+    <string name="settings_default_display_name">Pengguna</string>
+    <string name="settings_no_email">Email tidak tersedia</string>
+    <string name="settings_logout_button">Keluar</string>
+    <string name="settings_logout_dialog_title">Keluar dari akun?</string>
+    <string name="settings_logout_dialog_message">Data akun lokal pada perangkat ini akan dibersihkan setelah keluar.</string>
+    <string name="settings_logout_confirm">Keluar</string>
+    <string name="settings_delete_account_button">Hapus Akun</string>
+    <string name="settings_delete_dialog_title">Hapus akun permanen?</string>
+    <string name="settings_delete_dialog_message">Seluruh data Anda di server dan perangkat ini akan dihapus permanen. Lakukan verifikasi ulang untuk melanjutkan.</string>
+    <string name="settings_reauth_password_label">Kata Sandi</string>
+    <string name="settings_reauth_password_placeholder">Masukkan kata sandi Anda</string>
+    <string name="settings_reauth_password_empty">Kata sandi wajib diisi untuk verifikasi</string>
+    <string name="settings_reauth_show_password">Lihat</string>
+    <string name="settings_reauth_hide_password">Sembunyikan</string>
+    <string name="settings_delete_confirm_password">Verifikasi &amp; Hapus</string>
+    <string name="settings_delete_confirm_google">Verifikasi Google &amp; Hapus</string>
+    <string name="settings_cancel_button">Batal</string>
+    <string name="settings_processing_message">Memproses permintaan akun…</string>
+    <string name="settings_google_reauth_cancelled">Verifikasi Google dibatalkan. Akun tidak dihapus.</string>
+    <string name="settings_google_reauth_no_credential">Akun Google tidak tersedia untuk verifikasi ulang.</string>
+    <string name="settings_google_reauth_failed">Verifikasi Google gagal. Akun tidak dihapus.</string>
+    <string name="settings_error_reauth_wrong_credentials">Verifikasi gagal: kata sandi atau kredensial salah.</string>
+    <string name="settings_error_requires_recent_login">Sesi verifikasi kedaluwarsa. Silakan verifikasi ulang lalu coba lagi.</string>
+    <string name="settings_error_network">Koneksi internet bermasalah. Data tetap aman, silakan coba lagi.</string>
+    <string name="settings_error_timeout">Waktu koneksi habis. Silakan coba lagi.</string>
+    <string name="settings_error_unknown">Terjadi kesalahan. Data tidak berubah, silakan coba lagi.</string>
 </resources>
