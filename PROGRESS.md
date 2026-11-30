@@ -24,3 +24,4 @@
 - [x] T-024: Layar Detail Resep S07 versi dasar (`DetailScreen`, `DetailViewModel`, `DetailUiState`), kredit TheMealDB, tautan video `ACTION_VIEW`, dan `DetailViewModelTest`
 - [x] T-030: Pembungkus Firebase Auth (`AuthDataSource`, `FirebaseAuthDataSource`, `AuthErrorCode`), `AuthRepositoryImpl`, `AuthModule`, dan `AuthRepositoryImplTest`
 - [x] T-031: Validasi (`Validators`, `ValidatorsTest`), layar auth S01–S04 (`SplashScreen`/`ViewModel`, `LoginScreen`/`ViewModel`/`UiState`, `RegisterScreen`/`ViewModel`/`UiState`, `ForgotPasswordScreen`/`ViewModel`/`UiState`), navigasi S01–S04 di `AppNavGraph`, dan `AuthViewModelsTest`
+- [x] T-032: Login Google lewat Credential Manager (`GoogleSignInHelper`, tombol `"Masuk dengan Google"` & alur di `LoginScreen`/`LoginViewModel`, `AuthViewModelsTest`)
