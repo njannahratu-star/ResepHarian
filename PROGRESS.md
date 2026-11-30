@@ -21,3 +21,4 @@
 - [x] T-021: UseCase pencarian & filter (`SearchRecipes`, `GetCategories`, `GetAreas`, `FilterByCategory`, `FilterByArea`, `GetRandomRecipe`), `QueryTranslator`/`IdentityQueryTranslator`, `TranslationModule`, `SearchUiState`, `SearchViewModel`, dan `SearchViewModelTest`
 - [x] T-022: Layar Beranda S05 (`HomeScreen`, `HomeSections`, `HomeViewModel`, `HomeUiState`), koneksi navigasi S05 → S06/S07 di `AppNavGraph`, dan `HomeViewModelTest`
 - [x] T-023: Layar Daftar Resep S06 (`SearchResultScreen`, `SearchResultViewModel`, `SearchResultUiState`), koneksi navigasi S06 → S07 di `AppNavGraph`, dan `SearchResultViewModelTest`
+- [x] T-024: Layar Detail Resep S07 versi dasar (`DetailScreen`, `DetailViewModel`, `DetailUiState`), kredit TheMealDB, tautan video `ACTION_VIEW`, dan `DetailViewModelTest`
