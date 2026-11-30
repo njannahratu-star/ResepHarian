@@ -7,25 +7,32 @@ import com.resepharian.app.core.common.AppError
 import com.resepharian.app.core.common.AppResult
 import com.resepharian.app.core.common.DispatcherProvider
 import com.resepharian.app.core.util.ConnectivityObserver
+import com.resepharian.app.domain.repository.AuthRepository
 import com.resepharian.app.domain.repository.RecipeRepository
 import com.resepharian.app.navigation.Routes
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel layar Detail Resep S07 dengan pola offline-first: mengamati Room terlebih dahulu,
+ * ViewModel layar Detail Resep S07 dengan pola offline-first: mengamati Room sesuai sesi `uid` aktif,
  * lalu memanggil `refreshRecipeDetail` bila resep belum tersimpan secara lokal.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val recipeRepository: RecipeRepository,
+    private val authRepository: AuthRepository,
     private val connectivityObserver: ConnectivityObserver,
     private val dispatcherProvider: DispatcherProvider
 ) : ViewModel() {
@@ -80,16 +87,23 @@ class DetailViewModel @Inject constructor(
         _uiState.update { it.copy(contentState = DetailContentState.Loading) }
 
         observeJob = viewModelScope.launch(dispatcherProvider.main) {
-            recipeRepository.observeRecipeDetail(recipeKey, uid = "").collect { recipe ->
-                if (recipe != null) {
-                    _uiState.update {
-                        it.copy(contentState = DetailContentState.Success(recipe.toDetailUi()))
-                    }
-                } else if (!hasAttemptedRefresh) {
-                    hasAttemptedRefresh = true
-                    triggerRefresh(recipeKey)
+            authRepository.currentUid
+                .map { it?.trim().orEmpty() }
+                .distinctUntilChanged()
+                .flatMapLatest { activeUid ->
+                    hasAttemptedRefresh = false
+                    recipeRepository.observeRecipeDetail(recipeKey, uid = activeUid)
                 }
-            }
+                .collect { recipe ->
+                    if (recipe != null) {
+                        _uiState.update {
+                            it.copy(contentState = DetailContentState.Success(recipe.toDetailUi()))
+                        }
+                    } else if (!hasAttemptedRefresh) {
+                        hasAttemptedRefresh = true
+                        triggerRefresh(recipeKey)
+                    }
+                }
         }
     }
 

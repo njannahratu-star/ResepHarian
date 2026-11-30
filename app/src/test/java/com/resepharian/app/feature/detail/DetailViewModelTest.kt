@@ -10,6 +10,8 @@ import com.resepharian.app.domain.model.Ingredient
 import com.resepharian.app.domain.model.Recipe
 import com.resepharian.app.domain.model.RecipeSource
 import com.resepharian.app.domain.model.RecipeSummary
+import com.resepharian.app.domain.model.UserProfile
+import com.resepharian.app.domain.repository.AuthRepository
 import com.resepharian.app.domain.repository.RecipeRepository
 import com.resepharian.app.navigation.Routes
 import kotlinx.coroutines.CoroutineDispatcher
@@ -18,6 +20,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -125,6 +128,7 @@ class DetailViewModelTest {
             val userRecipe = sampleRecipe(
                 recipeKey = "user:abc",
                 source = RecipeSource.USER,
+                ownerUid = "uid-default",
                 youtubeUrl = "https://youtube.com/watch?v=123"
             )
             val userRepo = FakeDetailRepository(initialObserved = userRecipe)
@@ -174,9 +178,81 @@ class DetailViewModelTest {
             assertEquals(listOf("api:77", "api:77"), fakeRepo.refreshCalls)
         }
 
+    @Test
+    fun `resep USER milik uid lain tidak terbaca dan resep USER milik uid sendiri terbaca`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val userRecipe = sampleRecipe(
+                recipeKey = "user:resep-1",
+                source = RecipeSource.USER,
+                ownerUid = "uid-pemilik"
+            )
+            val fakeRepo = FakeDetailRepository(initialObserved = userRecipe)
+
+            val otherUserViewModel = createViewModel(
+                recipeKey = "user:resep-1",
+                fakeRepo = fakeRepo,
+                currentUid = "uid-lain",
+                dispatcher = dispatcher
+            )
+            advanceUntilIdle()
+
+            assertEquals(
+                DetailContentState.Error(AppError.NotFound),
+                otherUserViewModel.uiState.value.contentState
+            )
+
+            val ownerViewModel = createViewModel(
+                recipeKey = "user:resep-1",
+                fakeRepo = fakeRepo,
+                currentUid = "uid-pemilik",
+                dispatcher = dispatcher
+            )
+            advanceUntilIdle()
+
+            val ownerContent = ownerViewModel.uiState.value.contentState
+            assertTrue(ownerContent is DetailContentState.Success)
+            assertEquals("user:resep-1", (ownerContent as DetailContentState.Success).recipe.recipeKey)
+        }
+
+    @Test
+    fun `jika uid null tetap bisa membaca resep API namun tidak membaca resep USER`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val apiRecipe = sampleRecipe(recipeKey = "api:101", source = RecipeSource.API)
+        val apiRepo = FakeDetailRepository(initialObserved = apiRecipe)
+        val apiViewModel = createViewModel(
+            recipeKey = "api:101",
+            fakeRepo = apiRepo,
+            currentUid = null,
+            dispatcher = dispatcher
+        )
+        advanceUntilIdle()
+        assertTrue(apiViewModel.uiState.value.contentState is DetailContentState.Success)
+        assertEquals(0, apiRepo.refreshCalls.size)
+
+        val emptyUidUserRecipe = sampleRecipe(
+            recipeKey = "user:anon",
+            source = RecipeSource.USER,
+            ownerUid = ""
+        )
+        val userRepo = FakeDetailRepository(initialObserved = emptyUidUserRecipe)
+        val userViewModel = createViewModel(
+            recipeKey = "user:anon",
+            fakeRepo = userRepo,
+            currentUid = null,
+            dispatcher = dispatcher
+        )
+        advanceUntilIdle()
+        assertEquals(
+            DetailContentState.Error(AppError.NotFound),
+            userViewModel.uiState.value.contentState
+        )
+    }
+
     private fun createViewModel(
         recipeKey: String,
         fakeRepo: FakeDetailRepository,
+        currentUid: String? = "uid-default",
         onlineFlow: MutableStateFlow<Boolean> = MutableStateFlow(true),
         dispatcher: CoroutineDispatcher
     ): DetailViewModel {
@@ -188,9 +264,11 @@ class DetailViewModelTest {
         val connectivity = object : ConnectivityObserver {
             override val isOnline: Flow<Boolean> = onlineFlow
         }
+        val authRepository = FakeDetailAuthRepository(currentUid)
         return DetailViewModel(
             savedStateHandle = SavedStateHandle(mapOf(Routes.ARG_RECIPE_KEY to recipeKey)),
             recipeRepository = fakeRepo,
+            authRepository = authRepository,
             connectivityObserver = connectivity,
             dispatcherProvider = dispatcherProvider
         )
@@ -199,6 +277,7 @@ class DetailViewModelTest {
     private fun sampleRecipe(
         recipeKey: String,
         source: RecipeSource = RecipeSource.API,
+        ownerUid: String? = null,
         instructions: List<String> = listOf("Step 1", "Step 2"),
         youtubeUrl: String? = "https://www.youtube.com/watch?v=demo",
         ingredients: List<Ingredient> = listOf(
@@ -214,6 +293,7 @@ class DetailViewModelTest {
         recipeKey = recipeKey,
         source = source,
         externalId = recipeKey.removePrefix("api:"),
+        ownerUid = ownerUid,
         title = "Soto Ayam",
         originalLang = "en",
         category = "Chicken",
@@ -232,7 +312,13 @@ class DetailViewModelTest {
         val refreshCalls = mutableListOf<String>()
 
         override fun observeRecipeDetail(recipeKey: String, uid: String): Flow<Recipe?> =
-            observedFlow
+            observedFlow.map { recipe ->
+                recipe?.takeIf {
+                    it.recipeKey == recipeKey &&
+                        (it.source == RecipeSource.API ||
+                            (it.source == RecipeSource.USER && uid.isNotEmpty() && it.ownerUid == uid))
+                }
+            }
 
         override suspend fun refreshRecipeDetail(recipeKey: String): AppResult<Recipe> {
             refreshCalls.add(recipeKey)
@@ -266,5 +352,38 @@ class DetailViewModelTest {
             AppResult.Success(emptyList())
 
         override suspend fun clearExpiredCache(nowMillis: Long): AppResult<Int> = AppResult.Success(0)
+    }
+
+    private class FakeDetailAuthRepository(initialUid: String?) : AuthRepository {
+        override val currentUid: Flow<String?> = MutableStateFlow(initialUid)
+        override val currentUser: Flow<UserProfile?> = flowOf(null)
+        override suspend fun signInWithEmail(email: String, password: String): AppResult<UserProfile> =
+            AppResult.Error(AppError.NotFound)
+
+        override suspend fun registerWithEmail(
+            displayName: String,
+            email: String,
+            password: String
+        ): AppResult<UserProfile> = AppResult.Error(AppError.NotFound)
+
+        override suspend fun signInWithGoogle(idToken: String): AppResult<UserProfile> =
+            AppResult.Error(AppError.NotFound)
+
+        override suspend fun sendPasswordReset(email: String): AppResult<Unit> = AppResult.Success(Unit)
+        override suspend fun signOut(): AppResult<Unit> = AppResult.Success(Unit)
+        override suspend fun reauthenticateWithEmail(email: String, password: String): AppResult<Unit> =
+            AppResult.Success(Unit)
+
+        override suspend fun reauthenticateWithGoogle(idToken: String): AppResult<Unit> =
+            AppResult.Success(Unit)
+
+        override suspend fun deleteRemoteUserData(uid: String): AppResult<Unit> =
+            AppResult.Success(Unit)
+
+        override suspend fun clearLocalUserData(uid: String): AppResult<Unit> =
+            AppResult.Success(Unit)
+
+        override suspend fun deleteAccount(): AppResult<Unit> = AppResult.Success(Unit)
+        override suspend fun getSignInProviders(): Set<String> = emptySet()
     }
 }

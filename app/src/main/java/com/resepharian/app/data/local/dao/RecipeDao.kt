@@ -61,7 +61,7 @@ interface RecipeDao {
         SELECT * FROM recipe
         WHERE recipeKey = :recipeKey
           AND isDeleted = 0
-          AND (source = 'API' OR uid = :uid)
+          AND (source = 'API' OR (source = 'USER' AND uid = :uid AND :uid != ''))
         LIMIT 1
         """
     )
@@ -75,7 +75,7 @@ interface RecipeDao {
         SELECT * FROM recipe
         WHERE recipeKey = :recipeKey
           AND isDeleted = 0
-          AND (source = 'API' OR uid = :uid)
+          AND (source = 'API' OR (source = 'USER' AND uid = :uid AND :uid != ''))
         LIMIT 1
         """
     )
