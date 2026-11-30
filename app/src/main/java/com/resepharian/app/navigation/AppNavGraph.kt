@@ -172,11 +172,11 @@ fun AppNavGraph(
                         defaultValue = null
                     }
                 )
-            ) { entry ->
+            ) {
                 SearchResultScreen(
-                    query = entry.arguments?.getString(Routes.ARG_QUERY),
-                    category = entry.arguments?.getString(Routes.ARG_CATEGORY),
-                    area = entry.arguments?.getString(Routes.ARG_AREA)
+                    onRecipeClick = { recipeKey ->
+                        navController.navigate(Routes.detail(recipeKey))
+                    }
                 )
             }
             composable(

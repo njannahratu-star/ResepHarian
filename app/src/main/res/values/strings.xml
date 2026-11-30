@@ -52,4 +52,19 @@
     <string name="home_error_server">Terjadi gangguan pada server (%1$d). Silakan coba lagi.</string>
     <string name="home_error_not_found">Data tidak ditemukan.</string>
     <string name="home_error_unknown">Terjadi kesalahan saat memuat data.</string>
+
+    <!-- Layar Daftar Resep (S06) -->
+    <string name="search_result_query_title">Hasil: %1$s</string>
+    <string name="search_result_category_title">Kategori: %1$s</string>
+    <string name="search_result_area_title">Asal: %1$s</string>
+    <string name="search_result_search_placeholder">Cari resep…</string>
+    <string name="search_result_search_button_description">Cari resep</string>
+    <string name="search_result_empty">Resep tidak ditemukan</string>
+    <string name="search_result_empty_subtitle">Coba kata kunci atau filter lain</string>
+    <string name="search_result_error_network">Koneksi internet bermasalah. Periksa jaringan lalu coba lagi.</string>
+    <string name="search_result_error_timeout">Waktu koneksi habis. Silakan coba lagi.</string>
+    <string name="search_result_error_server">Terjadi gangguan pada server (%1$d). Silakan coba lagi.</string>
+    <string name="search_result_error_not_found">Resep tidak ditemukan.</string>
+    <string name="search_result_error_unknown">Terjadi kesalahan saat memuat daftar resep.</string>
+    <string name="search_result_recipe_image_description">Foto resep %1$s</string>
 </resources>
