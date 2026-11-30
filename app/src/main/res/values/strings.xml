@@ -34,4 +34,22 @@
     <string name="common_error_icon_description">Ikon kesalahan</string>
     <string name="status_offline_banner">Anda sedang offline</string>
     <string name="status_offline_icon_description">Ikon tidak ada koneksi internet</string>
+
+    <!-- Layar Beranda (S05) -->
+    <string name="home_search_placeholder">Cari resep…</string>
+    <string name="home_search_button_description">Cari resep</string>
+    <string name="home_categories_title">Kategori</string>
+    <string name="home_categories_empty">Belum ada kategori tersedia</string>
+    <string name="home_areas_title">Asal Masakan</string>
+    <string name="home_areas_empty">Belum ada asal masakan tersedia</string>
+    <string name="home_random_title">Resep Acak</string>
+    <string name="home_random_button">Resep acak</string>
+    <string name="home_random_empty">Belum ada resep acak tersedia</string>
+    <string name="home_random_icon_description">Ikon resep acak</string>
+    <string name="home_random_open_hint">Ketuk untuk melihat detail resep</string>
+    <string name="home_error_network">Koneksi internet bermasalah. Periksa jaringan lalu coba lagi.</string>
+    <string name="home_error_timeout">Waktu koneksi habis. Silakan coba lagi.</string>
+    <string name="home_error_server">Terjadi gangguan pada server (%1$d). Silakan coba lagi.</string>
+    <string name="home_error_not_found">Data tidak ditemukan.</string>
+    <string name="home_error_unknown">Terjadi kesalahan saat memuat data.</string>
 </resources>

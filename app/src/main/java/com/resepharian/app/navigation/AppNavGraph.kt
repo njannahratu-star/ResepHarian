@@ -138,7 +138,20 @@ fun AppNavGraph(
                 ForgotPasswordScreen()
             }
             composable(route = Routes.HOME) {
-                HomeScreen()
+                HomeScreen(
+                    onNavigateToSearch = { query ->
+                        navController.navigate(Routes.searchResult(query = query))
+                    },
+                    onNavigateToCategory = { category ->
+                        navController.navigate(Routes.searchResult(category = category))
+                    },
+                    onNavigateToArea = { area ->
+                        navController.navigate(Routes.searchResult(area = area))
+                    },
+                    onNavigateToDetail = { recipeKey ->
+                        navController.navigate(Routes.detail(recipeKey))
+                    }
+                )
             }
             composable(
                 route = Routes.SEARCH_RESULT,
