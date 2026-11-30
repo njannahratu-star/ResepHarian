@@ -23,3 +23,4 @@
 - [x] T-023: Layar Daftar Resep S06 (`SearchResultScreen`, `SearchResultViewModel`, `SearchResultUiState`), koneksi navigasi S06 → S07 di `AppNavGraph`, dan `SearchResultViewModelTest`
 - [x] T-024: Layar Detail Resep S07 versi dasar (`DetailScreen`, `DetailViewModel`, `DetailUiState`), kredit TheMealDB, tautan video `ACTION_VIEW`, dan `DetailViewModelTest`
 - [x] T-030: Pembungkus Firebase Auth (`AuthDataSource`, `FirebaseAuthDataSource`, `AuthErrorCode`), `AuthRepositoryImpl`, `AuthModule`, dan `AuthRepositoryImplTest`
+- [x] T-031: Validasi (`Validators`, `ValidatorsTest`), layar auth S01–S04 (`SplashScreen`/`ViewModel`, `LoginScreen`/`ViewModel`/`UiState`, `RegisterScreen`/`ViewModel`/`UiState`, `ForgotPasswordScreen`/`ViewModel`/`UiState`), navigasi S01–S04 di `AppNavGraph`, dan `AuthViewModelsTest`
