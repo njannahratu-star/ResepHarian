@@ -67,4 +67,20 @@
     <string name="search_result_error_not_found">Resep tidak ditemukan.</string>
     <string name="search_result_error_unknown">Terjadi kesalahan saat memuat daftar resep.</string>
     <string name="search_result_recipe_image_description">Foto resep %1$s</string>
+
+    <!-- Layar Detail Resep (S07) -->
+    <string name="detail_image_description">Foto resep %1$s</string>
+    <string name="detail_ingredients_title">Bahan-bahan</string>
+    <string name="detail_ingredients_empty">Belum ada data bahan</string>
+    <string name="detail_steps_title">Langkah Memasak</string>
+    <string name="detail_steps_empty">Belum ada langkah memasak</string>
+    <string name="detail_step_number">%1$d.</string>
+    <string name="detail_watch_video">Tonton Video Tutorial</string>
+    <string name="detail_video_unavailable_message">Tidak ada aplikasi yang dapat membuka tautan video</string>
+    <string name="detail_credit_themealdb">Data resep oleh TheMealDB</string>
+    <string name="detail_error_network">Koneksi internet bermasalah. Periksa jaringan lalu coba lagi.</string>
+    <string name="detail_error_timeout">Waktu koneksi habis. Silakan coba lagi.</string>
+    <string name="detail_error_server">Terjadi gangguan pada server (%1$d). Silakan coba lagi.</string>
+    <string name="detail_error_not_found">Resep tidak ditemukan.</string>
+    <string name="detail_error_unknown">Terjadi kesalahan saat memuat detail resep.</string>
 </resources>
