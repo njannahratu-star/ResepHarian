@@ -83,4 +83,35 @@
     <string name="detail_error_server">Terjadi gangguan pada server (%1$d). Silakan coba lagi.</string>
     <string name="detail_error_not_found">Resep tidak ditemukan.</string>
     <string name="detail_error_unknown">Terjadi kesalahan saat memuat detail resep.</string>
+
+    <!-- Layar Autentikasi (S01-S04) -->
+    <string name="auth_email_label">Email</string>
+    <string name="auth_email_placeholder">nama@email.com</string>
+    <string name="auth_password_label">Kata Sandi</string>
+    <string name="auth_password_placeholder">Minimal 8 karakter</string>
+    <string name="auth_display_name_label">Nama Tampilan</string>
+    <string name="auth_display_name_placeholder">Masukkan nama Anda</string>
+    <string name="auth_show_password">Lihat</string>
+    <string name="auth_hide_password">Sembunyikan</string>
+    <string name="auth_login_button">Masuk</string>
+    <string name="auth_login_forgot_password_link">Lupa kata sandi?</string>
+    <string name="auth_login_register_link">Belum punya akun? Daftar</string>
+    <string name="auth_register_button">Daftar</string>
+    <string name="auth_register_login_link">Sudah punya akun? Masuk</string>
+    <string name="auth_forgot_password_description">Masukkan email terdaftar untuk menerima tautan pengaturan ulang kata sandi.</string>
+    <string name="auth_forgot_password_button">Kirim Tautan Reset</string>
+    <string name="auth_forgot_password_sent">Email terkirim. Silakan periksa kotak masuk atau folder spam Anda.</string>
+    <string name="auth_forgot_password_back_link">Kembali ke Masuk</string>
+    <string name="auth_splash_checking_session">Memeriksa sesi…</string>
+    <string name="auth_error_invalid_email">Format email tidak valid</string>
+    <string name="auth_error_password_min_length">Password minimal 8 karakter</string>
+    <string name="auth_error_display_name_length">Nama 2–50 karakter</string>
+    <string name="auth_error_email_already_in_use">Email sudah dipakai. Silakan masuk dengan akun tersebut.</string>
+    <string name="auth_error_weak_password">Kata sandi terlalu lemah. Gunakan minimal 8 karakter.</string>
+    <string name="auth_error_invalid_credentials">Email atau kata sandi salah.</string>
+    <string name="auth_error_different_provider">Email ini terdaftar dengan metode masuk lain (mis. Google). Silakan masuk menggunakan provider tersebut.</string>
+    <string name="auth_error_user_disabled">Akun ini telah dinonaktifkan.</string>
+    <string name="auth_error_network">Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.</string>
+    <string name="auth_error_timeout">Waktu koneksi habis. Silakan coba lagi.</string>
+    <string name="auth_error_unknown">Terjadi kesalahan autentikasi. Silakan coba lagi.</string>
 </resources>

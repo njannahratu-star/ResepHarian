@@ -120,6 +120,12 @@ fun AppNavGraph(
         ) {
             composable(route = Routes.SPLASH) {
                 SplashScreen(
+                    onNavigateToHome = {
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(Routes.SPLASH) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
                     onNavigateToLogin = {
                         navController.navigate(Routes.LOGIN) {
                             popUpTo(Routes.SPLASH) { inclusive = true }
@@ -129,13 +135,38 @@ fun AppNavGraph(
                 )
             }
             composable(route = Routes.LOGIN) {
-                LoginScreen()
+                LoginScreen(
+                    onLoginSuccess = {
+                        navController.navigateToHomeClearingLogin()
+                    },
+                    onNavigateToRegister = {
+                        navController.navigate(Routes.REGISTER) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onNavigateToForgotPassword = {
+                        navController.navigate(Routes.FORGOT_PASSWORD) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
             }
             composable(route = Routes.REGISTER) {
-                RegisterScreen()
+                RegisterScreen(
+                    onRegisterSuccess = {
+                        navController.navigateToHomeClearingLogin()
+                    },
+                    onNavigateBackToLogin = {
+                        navController.popBackStack()
+                    }
+                )
             }
             composable(route = Routes.FORGOT_PASSWORD) {
-                ForgotPasswordScreen()
+                ForgotPasswordScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
             }
             composable(route = Routes.HOME) {
                 HomeScreen(
