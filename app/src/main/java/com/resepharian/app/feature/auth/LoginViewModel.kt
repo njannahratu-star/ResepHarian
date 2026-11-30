@@ -2,6 +2,7 @@ package com.resepharian.app.feature.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.resepharian.app.R
 import com.resepharian.app.core.common.AppResult
 import com.resepharian.app.core.common.DispatcherProvider
 import com.resepharian.app.core.util.ConnectivityObserver
@@ -84,6 +85,61 @@ class LoginViewModel @Inject constructor(
 
     fun onMessageShown() {
         _uiState.update { it.copy(message = null) }
+    }
+
+    fun signInWithGoogle(fetchGoogleCredential: suspend () -> GoogleSignInResult) {
+        if (_uiState.value.isLoading) return
+
+        viewModelScope.launch(dispatcherProvider.main) {
+            _uiState.update { it.copy(isLoading = true, message = null) }
+            when (val tokenResult = fetchGoogleCredential()) {
+                is GoogleSignInResult.Success -> {
+                    when (val authResult = authRepository.signInWithGoogle(tokenResult.idToken)) {
+                        is AppResult.Success -> {
+                            _uiState.update {
+                                it.copy(isLoading = false, isLoginSuccess = true)
+                            }
+                        }
+
+                        is AppResult.Error -> {
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    message = UiMessage.Error(authResult.error)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                GoogleSignInResult.Cancelled -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            message = UiMessage.Resource(R.string.auth_google_cancelled)
+                        )
+                    }
+                }
+
+                GoogleSignInResult.NoCredential -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            message = UiMessage.Resource(R.string.auth_google_no_credential)
+                        )
+                    }
+                }
+
+                is GoogleSignInResult.Failed -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            message = UiMessage.Resource(R.string.auth_google_failed)
+                        )
+                    }
+                }
+            }
+        }
     }
 
     fun onNavigationHandled() {

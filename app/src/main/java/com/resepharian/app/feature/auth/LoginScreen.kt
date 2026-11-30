@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,7 +18,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -57,6 +60,8 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val googleSignInHelper = remember { GoogleSignInHelper() }
 
     LaunchedEffect(uiState.isLoginSuccess) {
         if (uiState.isLoginSuccess) {
@@ -78,6 +83,9 @@ fun LoginScreen(
         onPasswordChange = viewModel::onPasswordChange,
         onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
         onSubmit = viewModel::submit,
+        onGoogleSignInClick = {
+            viewModel.signInWithGoogle { googleSignInHelper.signIn(context) }
+        },
         onNavigateToRegister = onNavigateToRegister,
         onNavigateToForgotPassword = onNavigateToForgotPassword,
         modifier = modifier
@@ -95,6 +103,7 @@ internal fun LoginContent(
     onPasswordChange: (String) -> Unit,
     onTogglePasswordVisibility: () -> Unit,
     onSubmit: () -> Unit,
+    onGoogleSignInClick: () -> Unit,
     onNavigateToRegister: () -> Unit,
     onNavigateToForgotPassword: () -> Unit,
     modifier: Modifier = Modifier
@@ -138,6 +147,19 @@ internal fun LoginContent(
             isLoading = uiState.isLoading,
             onClick = onSubmit
         )
+        AuthOrDivider()
+        OutlinedButton(
+            onClick = onGoogleSignInClick,
+            enabled = !uiState.isLoading,
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+        ) {
+            Text(
+                text = stringResource(id = R.string.auth_google_sign_in_button),
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
         TextButton(
             onClick = onNavigateToRegister,
             enabled = !uiState.isLoading,
@@ -147,6 +169,25 @@ internal fun LoginContent(
         ) {
             Text(text = stringResource(id = R.string.auth_login_register_link))
         }
+    }
+}
+
+@Composable
+private fun AuthOrDivider() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        HorizontalDivider(modifier = Modifier.weight(1f))
+        Text(
+            text = stringResource(id = R.string.auth_or_divider),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        HorizontalDivider(modifier = Modifier.weight(1f))
     }
 }
 
@@ -328,6 +369,7 @@ private fun LoginContentPreview() {
             onPasswordChange = {},
             onTogglePasswordVisibility = {},
             onSubmit = {},
+            onGoogleSignInClick = {},
             onNavigateToRegister = {},
             onNavigateToForgotPassword = {}
         )

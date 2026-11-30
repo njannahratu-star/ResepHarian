@@ -114,4 +114,9 @@
     <string name="auth_error_network">Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.</string>
     <string name="auth_error_timeout">Waktu koneksi habis. Silakan coba lagi.</string>
     <string name="auth_error_unknown">Terjadi kesalahan autentikasi. Silakan coba lagi.</string>
+    <string name="auth_or_divider">atau</string>
+    <string name="auth_google_sign_in_button">Masuk dengan Google</string>
+    <string name="auth_google_cancelled">Masuk dengan Google dibatalkan.</string>
+    <string name="auth_google_no_credential">Tidak ada akun Google yang tersedia di perangkat ini.</string>
+    <string name="auth_google_failed">Gagal masuk dengan Google. Silakan coba lagi.</string>
 </resources>

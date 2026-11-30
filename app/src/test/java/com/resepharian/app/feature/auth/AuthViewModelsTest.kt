@@ -173,6 +173,96 @@ class AuthViewModelsTest {
         )
     }
 
+    @Test
+    fun `token ID Google berhasil memanggil signInWithGoogleToken dan navigasi ke Beranda`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val fakeRepo = FakeAuthRepository(
+                googleResult = AppResult.Success(
+                    UserProfile(uid = "uid-g", displayName = "Google User", email = "g@mail.com")
+                )
+            )
+            val viewModel = LoginViewModel(
+                authRepository = fakeRepo,
+                connectivityObserver = FakeConnectivityObserver(),
+                dispatcherProvider = dispatcherProvider(dispatcher)
+            )
+
+            viewModel.uiState.test {
+                assertFalse(awaitItem().isLoginSuccess)
+
+                viewModel.signInWithGoogle { GoogleSignInResult.Success("google-id-token-123") }
+                advanceUntilIdle()
+
+                val loadingItem = awaitItem()
+                assertTrue(loadingItem.isLoading)
+
+                val successItem = awaitItem()
+                assertFalse(successItem.isLoading)
+                assertTrue(successItem.isLoginSuccess)
+                assertEquals("google-id-token-123", fakeRepo.lastGoogleIdToken)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `pembatalan atau kegagalan Credential Manager menghasilkan pesan tanpa memanggil repository`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val fakeRepo = FakeAuthRepository()
+            val viewModel = LoginViewModel(
+                authRepository = fakeRepo,
+                connectivityObserver = FakeConnectivityObserver(),
+                dispatcherProvider = dispatcherProvider(dispatcher)
+            )
+
+            viewModel.signInWithGoogle { GoogleSignInResult.Cancelled }
+            advanceUntilIdle()
+
+            assertNull(fakeRepo.lastGoogleIdToken)
+            assertFalse(viewModel.uiState.value.isLoginSuccess)
+            assertFalse(viewModel.uiState.value.isLoading)
+            assertEquals(
+                UiMessage.Resource(R.string.auth_google_cancelled),
+                viewModel.uiState.value.message
+            )
+
+            viewModel.onMessageShown()
+            viewModel.signInWithGoogle { GoogleSignInResult.Failed(IllegalStateException("gagal")) }
+            advanceUntilIdle()
+
+            assertNull(fakeRepo.lastGoogleIdToken)
+            assertFalse(viewModel.uiState.value.isLoginSuccess)
+            assertEquals(
+                UiMessage.Resource(R.string.auth_google_failed),
+                viewModel.uiState.value.message
+            )
+        }
+
+    @Test
+    fun `error provider lain dari signInWithGoogleToken dipetakan ke pesan yang jelas`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val fakeRepo = FakeAuthRepository(
+                googleResult = AppResult.Error(
+                    AppError.Auth("ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL")
+                )
+            )
+            val viewModel = LoginViewModel(
+                authRepository = fakeRepo,
+                connectivityObserver = FakeConnectivityObserver(),
+                dispatcherProvider = dispatcherProvider(dispatcher)
+            )
+
+            viewModel.signInWithGoogle { GoogleSignInResult.Success("token-abc") }
+            advanceUntilIdle()
+
+            assertEquals("token-abc", fakeRepo.lastGoogleIdToken)
+            assertFalse(viewModel.uiState.value.isLoginSuccess)
+            val msg = viewModel.uiState.value.message as UiMessage.Error
+            assertEquals(R.string.auth_error_different_provider, msg.error.toAuthStringRes())
+        }
+
     private fun dispatcherProvider(dispatcher: CoroutineDispatcher): DispatcherProvider =
         object : DispatcherProvider {
             override val io: CoroutineDispatcher = dispatcher
@@ -189,6 +279,7 @@ class AuthViewModelsTest {
         private val signInResult: AppResult<UserProfile> = AppResult.Success(
             UserProfile(uid = "uid-1", displayName = "User", email = "user@mail.com")
         ),
+        private val googleResult: AppResult<UserProfile> = signInResult,
         private val registerResult: AppResult<UserProfile> = AppResult.Success(
             UserProfile(uid = "uid-1", displayName = "User", email = "user@mail.com")
         ),
@@ -198,6 +289,7 @@ class AuthViewModelsTest {
         private val userFlow = MutableStateFlow<UserProfile?>(null)
 
         var lastSignedInEmail: String? = null
+        var lastGoogleIdToken: String? = null
         var lastRegisteredEmail: String? = null
         var lastResetEmail: String? = null
 
@@ -218,7 +310,10 @@ class AuthViewModelsTest {
             return registerResult
         }
 
-        override suspend fun signInWithGoogle(idToken: String): AppResult<UserProfile> = signInResult
+        override suspend fun signInWithGoogle(idToken: String): AppResult<UserProfile> {
+            lastGoogleIdToken = idToken
+            return googleResult
+        }
 
         override suspend fun sendPasswordReset(email: String): AppResult<Unit> {
             lastResetEmail = email
