@@ -27,3 +27,4 @@
 - [x] T-032: Login Google lewat Credential Manager (`GoogleSignInHelper`, tombol `"Masuk dengan Google"` & alur di `LoginScreen`/`LoginViewModel`, `AuthViewModelsTest`)
 - [x] T-033: Logout & hapus akun permanen (`LogoutUseCase`, `DeleteAccountUseCase`, query hapus per `uid` di DAO, batch delete Firestore di `AuthDataSource`, `ProfileScreen` minimal, `SettingsViewModel`, `SettingsUiState`, navigasi S13 → S02, dan `SettingsAndUseCasesTest`)
 - [x] T-040: Fitur Favorit (`FavoriteRepositoryImpl`, `ToggleFavorite`, `ObserveFavorites`, binding di `RepositoryModule`, layar Favorit S09 `FavoriteScreen`/`FavoriteViewModel`/`FavoriteUiState`, tombol favorit di S07 `DetailScreen`/`DetailViewModel`, serta `FavoriteRepositoryImplTest`)
+- [x] T-041: Inti Daftar Belanja (`ShoppingTextFormatter`, `ShoppingRepositoryImpl`, `AddRecipeToShopping`, binding di `RepositoryModule`, dan `ShoppingRepositoryImplTest`)
