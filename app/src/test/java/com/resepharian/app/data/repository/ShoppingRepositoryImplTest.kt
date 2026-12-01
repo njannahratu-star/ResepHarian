@@ -1,6 +1,7 @@
 package com.resepharian.app.data.repository
 
 import com.resepharian.app.core.common.AppError
+import com.resepharian.app.core.common.AppResult
 import com.resepharian.app.core.common.DispatcherProvider
 import com.resepharian.app.core.util.ShoppingTextFormatter
 import com.resepharian.app.data.local.dao.RecipeDao
@@ -13,8 +14,12 @@ import com.resepharian.app.data.local.entity.ShoppingItemSourceEntity
 import com.resepharian.app.data.local.entity.ShoppingRecipeEntity
 import com.resepharian.app.domain.model.UserProfile
 import com.resepharian.app.domain.repository.AuthRepository
+import com.resepharian.app.domain.usecase.AddManualShoppingItem
 import com.resepharian.app.domain.usecase.AddRecipeToShopping
 import com.resepharian.app.domain.usecase.AddRecipeToShoppingResult
+import com.resepharian.app.domain.usecase.DeleteShoppingItem
+import com.resepharian.app.domain.usecase.RemoveRecipeFromShopping
+import com.resepharian.app.domain.usecase.ToggleShoppingItem
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -285,6 +290,200 @@ class ShoppingRepositoryImplTest {
         assertTrue(env.repository.observeShoppingItems("uid-b").first().isEmpty())
     }
 
+    @Test
+    fun `hapus resep hanya menghapus takaran resep itu dan takaran resep lain tetap ada`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val env = createEnvironment(dispatcher = dispatcher)
+        env.seedRecipe(
+            recipeKey = "api:1",
+            ingredients = listOf(
+                RecipeIngredientEntity(
+                    recipeKey = "api:1",
+                    position = 1,
+                    name = "Garlic",
+                    nameKey = "garlic",
+                    nameId = "Bawang putih",
+                    measure = "2 siung"
+                ),
+                RecipeIngredientEntity(
+                    recipeKey = "api:1",
+                    position = 2,
+                    name = "Chili",
+                    nameKey = "chili",
+                    nameId = "Cabai",
+                    measure = "3 buah"
+                )
+            )
+        )
+        env.seedRecipe(
+            recipeKey = "api:2",
+            ingredients = listOf(
+                RecipeIngredientEntity(
+                    recipeKey = "api:2",
+                    position = 1,
+                    name = "Garlic",
+                    nameKey = "garlic",
+                    nameId = "Bawang putih",
+                    measure = "1 tsp"
+                )
+            )
+        )
+
+        assertEquals(AddRecipeToShoppingResult.Added, env.addRecipe("api:1"))
+        env.now = 2_000L
+        assertEquals(AddRecipeToShoppingResult.Added, env.addRecipe("api:2"))
+
+        val sr1 = env.repository.observeShoppingRecipes("uid-a").first()
+            .first { it.recipeKey == "api:1" }
+        env.now = 3_000L
+        assertEquals(AppResult.Success(Unit), env.removeRecipe(sr1.id))
+
+        val items = env.repository.observeShoppingItems("uid-a").first()
+        assertEquals(1, items.size)
+        val garlic = items.first()
+        assertEquals("garlic", garlic.nameKey)
+        assertEquals("1 tsp", ShoppingTextFormatter.formatMeasures(garlic.sources))
+
+        val chiliTombstone = env.shoppingDao.getShoppingItemIncludingDeleted("uid-a", "chili")
+        assertEquals(1, chiliTombstone?.isDeleted)
+        assertEquals(1, chiliTombstone?.syncState)
+        assertEquals(3_000L, chiliTombstone?.updatedAt)
+    }
+
+    @Test
+    fun `item yang masih punya sumber manual tetap ada setelah resep dihapus`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val env = createEnvironment(dispatcher = dispatcher)
+        env.seedRecipe(
+            recipeKey = "api:1",
+            ingredients = listOf(
+                RecipeIngredientEntity(
+                    recipeKey = "api:1",
+                    position = 1,
+                    name = "Salt",
+                    nameKey = "salt",
+                    nameId = "Garam",
+                    measure = "1 sdt"
+                )
+            )
+        )
+
+        assertEquals(AddRecipeToShoppingResult.Added, env.addRecipe("api:1"))
+        env.now = 2_000L
+        assertEquals(AppResult.Success(Unit), env.addManual("Salt", "1 bungkus"))
+
+        val sr1 = env.repository.observeShoppingRecipes("uid-a").first().first()
+        env.now = 3_000L
+        assertEquals(AppResult.Success(Unit), env.removeRecipe(sr1.id))
+
+        val items = env.repository.observeShoppingItems("uid-a").first()
+        assertEquals(1, items.size)
+        val salt = items.first()
+        assertEquals(1, salt.sources.size)
+        assertTrue(salt.sources.first().isManual)
+        assertEquals("1 bungkus", ShoppingTextFormatter.formatMeasures(salt.sources))
+        val saltEntity = env.shoppingDao.getShoppingItemIncludingDeleted("uid-a", "salt")
+        assertEquals(0, saltEntity?.isDeleted)
+        assertEquals(1, saltEntity?.syncState)
+        assertEquals(3_000L, saltEntity?.updatedAt)
+    }
+
+    @Test
+    fun `item manual dengan nama sama dengan item resep digabung dan tidak membuat item baru`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val env = createEnvironment(dispatcher = dispatcher)
+            env.seedRecipe(
+                recipeKey = "api:1",
+                ingredients = listOf(
+                    RecipeIngredientEntity(
+                        recipeKey = "api:1",
+                        position = 1,
+                        name = "Tomatoes",
+                        nameKey = "tomato",
+                        nameId = "Tomato",
+                        measure = "2 buah"
+                    )
+                )
+            )
+
+            assertEquals(AddRecipeToShoppingResult.Added, env.addRecipe("api:1"))
+            env.now = 2_000L
+            assertEquals(AppResult.Success(Unit), env.addManual("  tomato ", "500 g"))
+
+            val items = env.repository.observeShoppingItems("uid-a").first()
+            assertEquals(1, items.size)
+            val tomato = items.first()
+            assertEquals(2, tomato.sources.size)
+            assertEquals("2 buah + 500 g", ShoppingTextFormatter.formatMeasures(tomato.sources))
+        }
+
+    @Test
+    fun `nama kosong atau lebih dari 60 karakter serta takaran di atas 30 karakter ditolak`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val env = createEnvironment(dispatcher = dispatcher)
+
+            val emptyName = env.addManual("   ", "1 kg")
+            assertTrue(emptyName is AppResult.Error)
+            assertTrue((emptyName as AppResult.Error).error is AppError.Validation)
+
+            val longName = env.addManual("a".repeat(61), "1 kg")
+            assertTrue(longName is AppResult.Error)
+            assertTrue((longName as AppResult.Error).error is AppError.Validation)
+
+            val longMeasure = env.addManual("Gula", "b".repeat(31))
+            assertTrue(longMeasure is AppResult.Error)
+            assertTrue((longMeasure as AppResult.Error).error is AppError.Validation)
+
+            assertTrue(env.repository.observeShoppingItems("uid-a").first().isEmpty())
+
+            assertEquals(
+                AppResult.Success(Unit),
+                env.addManual("a".repeat(60), "b".repeat(30))
+            )
+            assertEquals(1, env.repository.observeShoppingItems("uid-a").first().size)
+        }
+
+    @Test
+    fun `hapus item menghapus semua sumbernya dan menandai item sebagai tombstone serta toggle centang bekerja`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val env = createEnvironment(dispatcher = dispatcher)
+            assertEquals(AppResult.Success(Unit), env.addManual("Minyak", "1 liter"))
+            env.now = 2_000L
+            assertEquals(AppResult.Success(Unit), env.addManual("Minyak", "500 ml"))
+
+            val item = env.repository.observeShoppingItems("uid-a").first().first()
+            assertEquals(2, item.sources.size)
+
+            env.now = 3_000L
+            assertEquals(AppResult.Success(Unit), env.toggleItem(item.id, true))
+            assertTrue(env.repository.observeShoppingItems("uid-a").first().first().isChecked)
+
+            env.now = 4_000L
+            assertEquals(AppResult.Success(Unit), env.deleteItem(item.id))
+
+            assertTrue(env.repository.observeShoppingItems("uid-a").first().isEmpty())
+            assertTrue(env.shoppingDao.getSourcesByItemId("uid-a", item.id).isEmpty())
+            val tombstone = env.shoppingDao.getShoppingItemIncludingDeleted("uid-a", item.nameKey)
+            assertEquals(1, tombstone?.isDeleted)
+            assertEquals(1, tombstone?.syncState)
+            assertEquals(4_000L, tombstone?.updatedAt)
+        }
+
+    @Test
+    fun `saat uid null seluruh use case kelola belanja gagal tanpa crash`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val env = createEnvironment(dispatcher = dispatcher, initialUid = null)
+
+        val expected = AppResult.Error(AppError.Auth("ERROR_USER_NOT_FOUND"))
+        assertEquals(expected, env.removeRecipe("sr-1"))
+        assertEquals(expected, env.toggleItem("item-1", true))
+        assertEquals(expected, env.deleteItem("item-1"))
+        assertEquals(expected, env.addManual("Garam", "1 sdt"))
+    }
+
     private fun createEnvironment(
         dispatcher: CoroutineDispatcher,
         initialUid: String? = "uid-a"
@@ -312,7 +511,12 @@ class ShoppingRepositoryImplTest {
             nowMillisProvider = { now },
             idGenerator = { "id-${++idSeq}" }
         )
-        val addRecipe = AddRecipeToShopping(repository, FakeAuthRepo(uidFlow))
+        val authRepo = FakeAuthRepo(uidFlow)
+        val addRecipe = AddRecipeToShopping(repository, authRepo)
+        val removeRecipe = RemoveRecipeFromShopping(repository, authRepo)
+        val toggleItem = ToggleShoppingItem(repository, authRepo)
+        val deleteItem = DeleteShoppingItem(repository, authRepo)
+        val addManual = AddManualShoppingItem(repository, authRepo)
 
         fun seedRecipe(recipeKey: String, ingredients: List<RecipeIngredientEntity>) {
             recipeDao.recipes[recipeKey] = RecipeEntity(
@@ -410,9 +614,28 @@ class ShoppingRepositoryImplTest {
             id: String,
             isChecked: Int,
             updatedAt: Long
-        ): Int = 0
+        ): Int {
+            val existing = shoppingItems[id]?.takeIf { it.uid == uid && it.isDeleted == 0 }
+                ?: return 0
+            shoppingItems[id] = existing.copy(
+                isChecked = isChecked,
+                updatedAt = updatedAt,
+                syncState = 1
+            )
+            itemsFlow.value = shoppingItems.values.toList()
+            return 1
+        }
 
-        override suspend fun softDeleteShoppingItem(uid: String, id: String, updatedAt: Long): Int = 0
+        override suspend fun softDeleteShoppingItem(uid: String, id: String, updatedAt: Long): Int {
+            val existing = shoppingItems[id]?.takeIf { it.uid == uid } ?: return 0
+            shoppingItems[id] = existing.copy(
+                isDeleted = 1,
+                syncState = 1,
+                updatedAt = updatedAt
+            )
+            itemsFlow.value = shoppingItems.values.toList()
+            return 1
+        }
         override suspend fun getPendingSyncShoppingItems(uid: String): List<ShoppingItemEntity> =
             emptyList()
 
@@ -431,14 +654,18 @@ class ShoppingRepositoryImplTest {
             uid: String,
             itemId: String
         ): List<ShoppingItemSourceEntity> = sources.values.filter {
-            it.itemId == itemId && shoppingItems[itemId]?.uid == uid
+            it.itemId == itemId &&
+                shoppingItems[itemId]?.uid == uid &&
+                shoppingItems[itemId]?.isDeleted == 0
         }
 
         override suspend fun getSourcesByShoppingRecipeId(
             uid: String,
             shoppingRecipeId: String
         ): List<ShoppingItemSourceEntity> = sources.values.filter {
-            it.shoppingRecipeId == shoppingRecipeId && shoppingItems[it.itemId]?.uid == uid
+            it.shoppingRecipeId == shoppingRecipeId &&
+                shoppingItems[it.itemId]?.uid == uid &&
+                shoppingItems[it.itemId]?.isDeleted == 0
         }
 
         override suspend fun insertShoppingItemSource(source: ShoppingItemSourceEntity) {
@@ -449,9 +676,24 @@ class ShoppingRepositoryImplTest {
         override suspend fun deleteSourcesByShoppingRecipeId(
             uid: String,
             shoppingRecipeId: String
-        ): Int = 0
+        ): Int {
+            val toRemove = sources.values.filter { src ->
+                src.shoppingRecipeId == shoppingRecipeId && shoppingItems[src.itemId]?.uid == uid
+            }.map { it.id }
+            toRemove.forEach { sources.remove(it) }
+            if (toRemove.isNotEmpty()) {
+                sourcesFlow.value = sources.values.toList()
+            }
+            return toRemove.size
+        }
 
-        override suspend fun deleteSourceById(uid: String, sourceId: String): Int = 0
+        override suspend fun deleteSourceById(uid: String, sourceId: String): Int {
+            val existing = sources[sourceId] ?: return 0
+            if (shoppingItems[existing.itemId]?.uid != uid) return 0
+            sources.remove(sourceId)
+            sourcesFlow.value = sources.values.toList()
+            return 1
+        }
         override suspend fun deleteAllSourcesByUid(uid: String): Int = 0
         override suspend fun deleteAllShoppingItemsByUid(uid: String): Int = 0
         override suspend fun deleteAllShoppingRecipesByUid(uid: String): Int = 0

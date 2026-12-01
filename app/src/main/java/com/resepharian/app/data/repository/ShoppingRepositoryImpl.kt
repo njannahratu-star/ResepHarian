@@ -221,14 +221,18 @@ class ShoppingRepositoryImpl internal constructor(
         uid: String,
         shoppingRecipeId: String
     ): AppResult<Unit> = executeWithUid(uid = uid, inTransaction = true) { cleanUid ->
+        val cleanRecipeId = shoppingRecipeId.trim()
+        if (cleanRecipeId.isEmpty()) {
+            return@executeWithUid AppResult.Error(AppError.Validation("ID resep belanja kosong"))
+        }
         val now = nowMillisProvider()
         val affectedSources = shoppingDao.getSourcesByShoppingRecipeId(
             uid = cleanUid,
-            shoppingRecipeId = shoppingRecipeId
+            shoppingRecipeId = cleanRecipeId
         )
         val affectedItemIds = affectedSources.map { it.itemId }.distinct()
-        shoppingDao.deleteSourcesByShoppingRecipeId(cleanUid, shoppingRecipeId)
-        shoppingDao.softDeleteShoppingRecipe(cleanUid, shoppingRecipeId, now)
+        shoppingDao.deleteSourcesByShoppingRecipeId(cleanUid, cleanRecipeId)
+        shoppingDao.softDeleteShoppingRecipe(cleanUid, cleanRecipeId, now)
 
         val activeItemsById = shoppingDao.observeShoppingItems(cleanUid)
             .first()
@@ -256,8 +260,12 @@ class ShoppingRepositoryImpl internal constructor(
     ): AppResult<Unit> = executeWithUid(uid = uid, inTransaction = true) { cleanUid ->
         val cleanName = name.trim()
         val nameKey = NameNormalizer.normalize(cleanName)
-        if (cleanName.isEmpty() || nameKey.isEmpty()) {
-            return@executeWithUid AppResult.Error(AppError.Validation("Nama bahan wajib diisi"))
+        if (cleanName.length !in 1..MAX_MANUAL_NAME_LENGTH || nameKey.isEmpty()) {
+            return@executeWithUid AppResult.Error(AppError.Validation("Nama bahan wajib diisi (1–60 karakter)"))
+        }
+        val cleanMeasure = measure.trim()
+        if (cleanMeasure.length > MAX_MANUAL_MEASURE_LENGTH) {
+            return@executeWithUid AppResult.Error(AppError.Validation("Takaran terlalu panjang (maks 30 karakter)"))
         }
         val now = nowMillisProvider()
         val itemId = upsertOrReviveShoppingItem(
@@ -271,7 +279,7 @@ class ShoppingRepositoryImpl internal constructor(
                 id = idGenerator(),
                 itemId = itemId,
                 shoppingRecipeId = null,
-                measureText = measure.trim(),
+                measureText = cleanMeasure,
                 addedAt = now
             )
         )
@@ -283,9 +291,13 @@ class ShoppingRepositoryImpl internal constructor(
         itemId: String,
         isChecked: Boolean
     ): AppResult<Unit> = executeWithUid(uid = uid, inTransaction = false) { cleanUid ->
+        val cleanItemId = itemId.trim()
+        if (cleanItemId.isEmpty()) {
+            return@executeWithUid AppResult.Error(AppError.Validation("ID item kosong"))
+        }
         shoppingDao.updateItemChecked(
             uid = cleanUid,
-            id = itemId,
+            id = cleanItemId,
             isChecked = if (isChecked) 1 else 0,
             updatedAt = nowMillisProvider()
         )
@@ -294,12 +306,16 @@ class ShoppingRepositoryImpl internal constructor(
 
     override suspend fun deleteItem(uid: String, itemId: String): AppResult<Unit> =
         executeWithUid(uid = uid, inTransaction = true) { cleanUid ->
+            val cleanItemId = itemId.trim()
+            if (cleanItemId.isEmpty()) {
+                return@executeWithUid AppResult.Error(AppError.Validation("ID item kosong"))
+            }
             val now = nowMillisProvider()
-            val sources = shoppingDao.getSourcesByItemId(cleanUid, itemId)
+            val sources = shoppingDao.getSourcesByItemId(cleanUid, cleanItemId)
             for (source in sources) {
                 shoppingDao.deleteSourceById(cleanUid, source.id)
             }
-            shoppingDao.softDeleteShoppingItem(cleanUid, itemId, now)
+            shoppingDao.softDeleteShoppingItem(cleanUid, cleanItemId, now)
             AppResult.Success(Unit)
         }
 
@@ -328,5 +344,7 @@ class ShoppingRepositoryImpl internal constructor(
     companion object {
         const val ALREADY_ADDED_CODE = "ALREADY_ADDED"
         private const val ERROR_USER_NOT_FOUND = "ERROR_USER_NOT_FOUND"
+        private const val MAX_MANUAL_NAME_LENGTH = 60
+        private const val MAX_MANUAL_MEASURE_LENGTH = 30
     }
 }
