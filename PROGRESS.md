@@ -28,3 +28,4 @@
 - [x] T-033: Logout & hapus akun permanen (`LogoutUseCase`, `DeleteAccountUseCase`, query hapus per `uid` di DAO, batch delete Firestore di `AuthDataSource`, `ProfileScreen` minimal, `SettingsViewModel`, `SettingsUiState`, navigasi S13 → S02, dan `SettingsAndUseCasesTest`)
 - [x] T-040: Fitur Favorit (`FavoriteRepositoryImpl`, `ToggleFavorite`, `ObserveFavorites`, binding di `RepositoryModule`, layar Favorit S09 `FavoriteScreen`/`FavoriteViewModel`/`FavoriteUiState`, tombol favorit di S07 `DetailScreen`/`DetailViewModel`, serta `FavoriteRepositoryImplTest`)
 - [x] T-041: Inti Daftar Belanja (`ShoppingTextFormatter`, `ShoppingRepositoryImpl`, `AddRecipeToShopping`, binding di `RepositoryModule`, dan `ShoppingRepositoryImplTest`)
+- [x] T-042: Kelola Daftar Belanja (`RemoveRecipeFromShopping`, `ToggleShoppingItem`, `DeleteShoppingItem`, `AddManualShoppingItem`, validasi panjang BR-18 di `ShoppingRepositoryImpl`, dan tes unit T-042 di `ShoppingRepositoryImplTest`)
