@@ -18,12 +18,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -52,15 +58,27 @@ fun DetailScreen(
     viewModel: DetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
     LaunchedEffect(recipeKey) {
         viewModel.ensureLoaded(recipeKey)
     }
 
+    LaunchedEffect(uiState.message) {
+        val current = uiState.message ?: return@LaunchedEffect
+        val text = when (current) {
+            is DetailUiMessage.Resource -> context.getString(current.resId)
+        }
+        snackbarHostState.showSnackbar(text)
+        viewModel.onMessageShown()
+    }
+
     DetailContent(
         uiState = uiState,
+        snackbarHostState = snackbarHostState,
         onRetry = viewModel::retry,
+        onToggleFavorite = viewModel::onToggleFavoriteClick,
         onWatchVideoClick = { url ->
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             try {
@@ -83,38 +101,52 @@ fun DetailScreen(
 @Composable
 internal fun DetailContent(
     uiState: DetailUiState,
+    snackbarHostState: SnackbarHostState,
     onRetry: () -> Unit,
+    onToggleFavorite: () -> Unit,
     onWatchVideoClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        OfflineBanner(isOffline = !uiState.isOnline)
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-        ) {
-            when (val content = uiState.contentState) {
-                DetailContentState.Loading -> LoadingView(modifier = Modifier.fillMaxSize())
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            OfflineBanner(isOffline = !uiState.isOnline)
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                when (val content = uiState.contentState) {
+                    DetailContentState.Loading -> LoadingView(modifier = Modifier.fillMaxSize())
 
-                is DetailContentState.Error -> ErrorView(
-                    message = resolveDetailError(content.error),
-                    onRetry = onRetry,
-                    modifier = Modifier.fillMaxSize()
-                )
+                    is DetailContentState.Error -> ErrorView(
+                        message = resolveDetailError(content.error),
+                        onRetry = onRetry,
+                        modifier = Modifier.fillMaxSize()
+                    )
 
-                is DetailContentState.Success -> DetailRecipeBody(
-                    recipe = content.recipe,
-                    onWatchVideoClick = onWatchVideoClick
-                )
+                    is DetailContentState.Success -> DetailRecipeBody(
+                        recipe = content.recipe,
+                        isFavorite = uiState.isFavorite,
+                        isFavoriteEnabled = uiState.isFavoriteEnabled,
+                        onToggleFavorite = onToggleFavorite,
+                        onWatchVideoClick = onWatchVideoClick
+                    )
+                }
             }
         }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 
 @Composable
 private fun DetailRecipeBody(
     recipe: DetailRecipeUi,
+    isFavorite: Boolean,
+    isFavoriteEnabled: Boolean,
+    onToggleFavorite: () -> Unit,
     onWatchVideoClick: (String) -> Unit
 ) {
     LazyColumn(
@@ -138,11 +170,45 @@ private fun DetailRecipeBody(
                     .clip(MaterialTheme.shapes.large)
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = recipe.title,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = recipe.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(
+                    onClick = onToggleFavorite,
+                    enabled = isFavoriteEnabled,
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_nav_favorite),
+                        contentDescription = stringResource(
+                            id = if (isFavorite) {
+                                R.string.favorite_remove_description
+                            } else {
+                                R.string.favorite_add_description
+                            }
+                        ),
+                        tint = if (isFavorite) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                        }
+                    )
+                }
+            }
+            if (!isFavoriteEnabled) {
+                Text(
+                    text = stringResource(id = R.string.favorite_login_required),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             val metadata = listOfNotNull(recipe.category, recipe.area).joinToString(" • ")
             if (metadata.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(4.dp))
@@ -301,9 +367,13 @@ private fun DetailContentPreview() {
                         showTheMealDbCredit = true
                     )
                 ),
+                isFavorite = true,
+                isFavoriteEnabled = true,
                 isOnline = false
             ),
+            snackbarHostState = SnackbarHostState(),
             onRetry = {},
+            onToggleFavorite = {},
             onWatchVideoClick = {}
         )
     }

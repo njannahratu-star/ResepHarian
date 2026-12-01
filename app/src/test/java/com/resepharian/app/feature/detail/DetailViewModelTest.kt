@@ -2,6 +2,7 @@ package com.resepharian.app.feature.detail
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.resepharian.app.R
 import com.resepharian.app.core.common.AppError
 import com.resepharian.app.core.common.AppResult
 import com.resepharian.app.core.common.DispatcherProvider
@@ -12,7 +13,9 @@ import com.resepharian.app.domain.model.RecipeSource
 import com.resepharian.app.domain.model.RecipeSummary
 import com.resepharian.app.domain.model.UserProfile
 import com.resepharian.app.domain.repository.AuthRepository
+import com.resepharian.app.domain.repository.FavoriteRepository
 import com.resepharian.app.domain.repository.RecipeRepository
+import com.resepharian.app.domain.usecase.ToggleFavorite
 import com.resepharian.app.navigation.Routes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +56,7 @@ class DetailViewModelTest {
             viewModel.uiState.test {
                 assertEquals(DetailContentState.Loading, awaitItem().contentState)
                 advanceUntilIdle()
-                val next = awaitItem()
+                val next = expectMostRecentItem()
                 assertTrue(next.contentState is DetailContentState.Success)
                 assertEquals(0, fakeRepo.refreshCalls.size)
                 cancelAndIgnoreRemainingEvents()
@@ -249,9 +252,41 @@ class DetailViewModelTest {
         )
     }
 
+    @Test
+    fun `saat uid null toggle favorit tidak mengubah data dan menghasilkan pesan`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val apiRecipe = sampleRecipe(recipeKey = "api:101", source = RecipeSource.API)
+        val fakeRepo = FakeDetailRepository(initialObserved = apiRecipe)
+        val fakeFavRepo = FakeDetailFavoriteRepository()
+        val viewModel = createViewModel(
+            recipeKey = "api:101",
+            fakeRepo = fakeRepo,
+            fakeFavoriteRepo = fakeFavRepo,
+            currentUid = null,
+            dispatcher = dispatcher
+        )
+
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isFavoriteEnabled)
+
+        viewModel.onToggleFavoriteClick()
+        advanceUntilIdle()
+
+        assertTrue(fakeFavRepo.toggleCalls.isEmpty())
+        assertFalse(viewModel.uiState.value.isFavorite)
+        assertEquals(
+            DetailUiMessage.Resource(R.string.favorite_login_required),
+            viewModel.uiState.value.message
+        )
+
+        viewModel.onMessageShown()
+        assertNull(viewModel.uiState.value.message)
+    }
+
     private fun createViewModel(
         recipeKey: String,
         fakeRepo: FakeDetailRepository,
+        fakeFavoriteRepo: FakeDetailFavoriteRepository = FakeDetailFavoriteRepository(),
         currentUid: String? = "uid-default",
         onlineFlow: MutableStateFlow<Boolean> = MutableStateFlow(true),
         dispatcher: CoroutineDispatcher
@@ -269,6 +304,7 @@ class DetailViewModelTest {
             savedStateHandle = SavedStateHandle(mapOf(Routes.ARG_RECIPE_KEY to recipeKey)),
             recipeRepository = fakeRepo,
             authRepository = authRepository,
+            toggleFavorite = ToggleFavorite(fakeFavoriteRepo, authRepository),
             connectivityObserver = connectivity,
             dispatcherProvider = dispatcherProvider
         )
@@ -385,5 +421,27 @@ class DetailViewModelTest {
 
         override suspend fun deleteAccount(): AppResult<Unit> = AppResult.Success(Unit)
         override suspend fun getSignInProviders(): Set<String> = emptySet()
+    }
+
+    private class FakeDetailFavoriteRepository : FavoriteRepository {
+        val toggleCalls = mutableListOf<Pair<String, String>>()
+        private val favoriteState = MutableStateFlow(false)
+
+        override fun observeFavoriteRecipes(uid: String): Flow<List<Recipe>> = flowOf(emptyList())
+
+        override fun observeIsFavorite(uid: String, recipeKey: String): Flow<Boolean> = favoriteState
+
+        override suspend fun toggleFavorite(uid: String, recipeKey: String): AppResult<Boolean> {
+            toggleCalls.add(uid to recipeKey)
+            val next = !favoriteState.value
+            favoriteState.value = next
+            return AppResult.Success(next)
+        }
+
+        override suspend fun addFavorite(uid: String, recipeKey: String): AppResult<Unit> =
+            AppResult.Success(Unit)
+
+        override suspend fun removeFavorite(uid: String, recipeKey: String): AppResult<Unit> =
+            AppResult.Success(Unit)
     }
 }

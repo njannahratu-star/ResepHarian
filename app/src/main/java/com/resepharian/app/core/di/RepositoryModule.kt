@@ -1,6 +1,8 @@
 package com.resepharian.app.core.di
 
+import com.resepharian.app.data.repository.FavoriteRepositoryImpl
 import com.resepharian.app.data.repository.RecipeRepositoryImpl
+import com.resepharian.app.domain.repository.FavoriteRepository
 import com.resepharian.app.domain.repository.RecipeRepository
 import dagger.Binds
 import dagger.Module
@@ -18,4 +20,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindRecipeRepository(impl: RecipeRepositoryImpl): RecipeRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFavoriteRepository(impl: FavoriteRepositoryImpl): FavoriteRepository
 }

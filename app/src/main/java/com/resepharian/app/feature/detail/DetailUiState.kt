@@ -1,5 +1,6 @@
 package com.resepharian.app.feature.detail
 
+import androidx.annotation.StringRes
 import com.resepharian.app.core.common.AppError
 import com.resepharian.app.domain.model.Ingredient
 import com.resepharian.app.domain.model.Recipe
@@ -38,11 +39,21 @@ sealed interface DetailContentState {
 }
 
 /**
+ * Pesan satu kali tampil untuk snackbar pada layar Detail Resep S07.
+ */
+sealed interface DetailUiMessage {
+    data class Resource(@param:StringRes val resId: Int) : DetailUiMessage
+}
+
+/**
  * State lengkap layar Detail Resep S07 yang diekspos oleh [DetailViewModel].
  */
 data class DetailUiState(
     val contentState: DetailContentState = DetailContentState.Loading,
-    val isOnline: Boolean = true
+    val isFavorite: Boolean = false,
+    val isFavoriteEnabled: Boolean = false,
+    val isOnline: Boolean = true,
+    val message: DetailUiMessage? = null
 )
 
 /**

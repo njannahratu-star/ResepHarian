@@ -237,7 +237,11 @@ fun AppNavGraph(
                 )
             }
             composable(route = Routes.FAVORITE) {
-                FavoriteScreen()
+                FavoriteScreen(
+                    onRecipeClick = { recipeKey ->
+                        navController.navigate(Routes.detail(recipeKey))
+                    }
+                )
             }
             composable(route = Routes.SHOPPING) {
                 ShoppingScreen()

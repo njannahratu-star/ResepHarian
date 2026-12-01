@@ -147,4 +147,13 @@
     <string name="settings_error_network">Koneksi internet bermasalah. Data tetap aman, silakan coba lagi.</string>
     <string name="settings_error_timeout">Waktu koneksi habis. Silakan coba lagi.</string>
     <string name="settings_error_unknown">Terjadi kesalahan. Data tidak berubah, silakan coba lagi.</string>
+
+    <!-- Layar & Fitur Favorit (S09 & S07) -->
+    <string name="favorite_empty_title">Belum ada resep favorit</string>
+    <string name="favorite_empty_subtitle">Ketuk ikon hati pada detail resep untuk menyimpannya di sini agar dapat dibuka kapan saja, termasuk saat offline.</string>
+    <string name="favorite_add_description">Tambahkan ke favorit</string>
+    <string name="favorite_remove_description">Hapus dari favorit</string>
+    <string name="favorite_login_required">Masuk terlebih dahulu untuk menyimpan resep favorit.</string>
+    <string name="favorite_recipe_image_description">Foto resep %1$s</string>
+    <string name="favorite_toggle_error">Gagal memperbarui status favorit.</string>
 </resources>

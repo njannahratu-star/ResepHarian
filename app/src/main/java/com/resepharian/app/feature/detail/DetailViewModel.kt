@@ -3,12 +3,14 @@ package com.resepharian.app.feature.detail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.resepharian.app.R
 import com.resepharian.app.core.common.AppError
 import com.resepharian.app.core.common.AppResult
 import com.resepharian.app.core.common.DispatcherProvider
 import com.resepharian.app.core.util.ConnectivityObserver
 import com.resepharian.app.domain.repository.AuthRepository
 import com.resepharian.app.domain.repository.RecipeRepository
+import com.resepharian.app.domain.usecase.ToggleFavorite
 import com.resepharian.app.navigation.Routes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,6 +35,7 @@ class DetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val recipeRepository: RecipeRepository,
     private val authRepository: AuthRepository,
+    private val toggleFavorite: ToggleFavorite,
     private val connectivityObserver: ConnectivityObserver,
     private val dispatcherProvider: DispatcherProvider
 ) : ViewModel() {
@@ -42,11 +45,13 @@ class DetailViewModel @Inject constructor(
 
     private var activeRecipeKey: String = ""
     private var observeJob: Job? = null
+    private var favoriteObserveJob: Job? = null
     private var refreshJob: Job? = null
     private var hasAttemptedRefresh: Boolean = false
 
     init {
         observeConnectivity()
+        observeSessionStatus()
         val initialKey = savedStateHandle.get<String>(Routes.ARG_RECIPE_KEY).orEmpty().trim()
         if (initialKey.isNotEmpty()) {
             startObserving(initialKey)
@@ -71,6 +76,39 @@ class DetailViewModel @Inject constructor(
         triggerRefresh(key)
     }
 
+    fun onToggleFavoriteClick() {
+        val key = activeRecipeKey
+        if (key.isBlank()) return
+        viewModelScope.launch(dispatcherProvider.main) {
+            when (val result = toggleFavorite(key)) {
+                is AppResult.Success -> {
+                    _uiState.update { it.copy(isFavorite = result.data) }
+                }
+
+                is AppResult.Error -> {
+                    val msg = if (result.error is AppError.Auth) {
+                        DetailUiMessage.Resource(R.string.favorite_login_required)
+                    } else {
+                        DetailUiMessage.Resource(R.string.favorite_toggle_error)
+                    }
+                    _uiState.update { it.copy(message = msg) }
+                }
+            }
+        }
+    }
+
+    fun onMessageShown() {
+        _uiState.update { it.copy(message = null) }
+    }
+
+    private fun observeSessionStatus() {
+        viewModelScope.launch(dispatcherProvider.main) {
+            authRepository.currentUid.collect { uid ->
+                _uiState.update { it.copy(isFavoriteEnabled = !uid.isNullOrBlank()) }
+            }
+        }
+    }
+
     private fun observeConnectivity() {
         viewModelScope.launch(dispatcherProvider.main) {
             connectivityObserver.isOnline.collect { online ->
@@ -83,8 +121,15 @@ class DetailViewModel @Inject constructor(
         activeRecipeKey = recipeKey
         hasAttemptedRefresh = false
         observeJob?.cancel()
+        favoriteObserveJob?.cancel()
         refreshJob?.cancel()
         _uiState.update { it.copy(contentState = DetailContentState.Loading) }
+
+        favoriteObserveJob = viewModelScope.launch(dispatcherProvider.main) {
+            toggleFavorite.observeIsFavorite(recipeKey).collect { favorite ->
+                _uiState.update { it.copy(isFavorite = favorite) }
+            }
+        }
 
         observeJob = viewModelScope.launch(dispatcherProvider.main) {
             authRepository.currentUid
