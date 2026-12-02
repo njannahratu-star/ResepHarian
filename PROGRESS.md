@@ -32,3 +32,4 @@
 - [x] T-043: Layar Daftar Belanja S10 (`ObserveShoppingList`, `ShoppingScreen`, `ShoppingViewModel`, `ShoppingUiState`, dan `ShoppingViewModelTest`)
 - [x] T-044: Bagikan Daftar Belanja (`ShareTextBuilder`, tombol bagikan & `ACTION_SEND` di `ShoppingScreen`/`ShoppingViewModel`, `ShareTextBuilderTest`, dan tes di `ShoppingViewModelTest`)
 - [x] T-045: Tombol Tambah ke Belanja (`DetailScreen`/`DetailViewModel`/`DetailUiState` + aksi menuju S10, multi-pilih di `FavoriteScreen`/`FavoriteViewModel`/`FavoriteUiState`, dan tes di `DetailViewModelTest` & `FavoriteViewModelTest`)
+- [x] T-052: Repository & Validasi Resep Sendiri (`RecipeValidator`, `MyRecipeRepositoryImpl`, `SaveMyRecipe`, `DeleteMyRecipe`, `ObserveMyRecipes`, binding di `RepositoryModule`, `RecipeValidatorTest`, dan `MyRecipeRepositoryImplTest`)
