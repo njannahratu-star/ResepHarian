@@ -30,3 +30,4 @@
 - [x] T-041: Inti Daftar Belanja (`ShoppingTextFormatter`, `ShoppingRepositoryImpl`, `AddRecipeToShopping`, binding di `RepositoryModule`, dan `ShoppingRepositoryImplTest`)
 - [x] T-042: Kelola Daftar Belanja (`RemoveRecipeFromShopping`, `ToggleShoppingItem`, `DeleteShoppingItem`, `AddManualShoppingItem`, validasi panjang BR-18 di `ShoppingRepositoryImpl`, dan tes unit T-042 di `ShoppingRepositoryImplTest`)
 - [x] T-043: Layar Daftar Belanja S10 (`ObserveShoppingList`, `ShoppingScreen`, `ShoppingViewModel`, `ShoppingUiState`, dan `ShoppingViewModelTest`)
+- [x] T-044: Bagikan Daftar Belanja (`ShareTextBuilder`, tombol bagikan & `ACTION_SEND` di `ShoppingScreen`/`ShoppingViewModel`, `ShareTextBuilderTest`, dan tes di `ShoppingViewModelTest`)
