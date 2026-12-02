@@ -156,4 +156,26 @@
     <string name="favorite_login_required">Masuk terlebih dahulu untuk menyimpan resep favorit.</string>
     <string name="favorite_recipe_image_description">Foto resep %1$s</string>
     <string name="favorite_toggle_error">Gagal memperbarui status favorit.</string>
+
+    <!-- Layar Daftar Belanja (S10) -->
+    <string name="shopping_empty_title">Daftar belanja masih kosong</string>
+    <string name="shopping_empty_subtitle">Tambahkan bahan dari detail resep atau ketuk tombol tambah untuk mencatat kebutuhan Anda.</string>
+    <string name="shopping_login_required">Masuk terlebih dahulu untuk melihat dan mengelola daftar belanja.</string>
+    <string name="shopping_items_section_title">Daftar Bahan</string>
+    <string name="shopping_recipes_section_title">Resep dalam Daftar</string>
+    <string name="shopping_recipe_multiplier">Porsi %1$sx</string>
+    <string name="shopping_add_manual_description">Tambah item manual</string>
+    <string name="shopping_delete_item_description">Hapus item %1$s</string>
+    <string name="shopping_remove_recipe_description">Hapus resep %1$s dari daftar belanja</string>
+    <string name="shopping_add_dialog_title">Tambah Item Belanja</string>
+    <string name="shopping_add_name_label">Nama Bahan</string>
+    <string name="shopping_add_name_placeholder">Contoh: Bawang merah</string>
+    <string name="shopping_add_measure_label">Takaran (opsional)</string>
+    <string name="shopping_add_measure_placeholder">Contoh: 250 g</string>
+    <string name="shopping_add_confirm">Tambah</string>
+    <string name="shopping_add_cancel">Batal</string>
+    <string name="shopping_error_name_empty">Nama bahan wajib diisi</string>
+    <string name="shopping_error_name_too_long">Nama bahan maksimal 60 karakter</string>
+    <string name="shopping_error_measure_too_long">Takaran maksimal 30 karakter</string>
+    <string name="shopping_error_action">Gagal memperbarui daftar belanja.</string>
 </resources>
