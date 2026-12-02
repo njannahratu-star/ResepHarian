@@ -11,10 +11,14 @@ import com.resepharian.app.domain.model.Ingredient
 import com.resepharian.app.domain.model.Recipe
 import com.resepharian.app.domain.model.RecipeSource
 import com.resepharian.app.domain.model.RecipeSummary
+import com.resepharian.app.domain.model.ShoppingItem
+import com.resepharian.app.domain.model.ShoppingRecipe
 import com.resepharian.app.domain.model.UserProfile
 import com.resepharian.app.domain.repository.AuthRepository
 import com.resepharian.app.domain.repository.FavoriteRepository
 import com.resepharian.app.domain.repository.RecipeRepository
+import com.resepharian.app.domain.repository.ShoppingRepository
+import com.resepharian.app.domain.usecase.AddRecipeToShopping
 import com.resepharian.app.domain.usecase.ToggleFavorite
 import com.resepharian.app.navigation.Routes
 import kotlinx.coroutines.CoroutineDispatcher
@@ -283,10 +287,77 @@ class DetailViewModelTest {
         assertNull(viewModel.uiState.value.message)
     }
 
+    @Test
+    fun `tambah ke belanja memanggil AddRecipeToShopping dan resep kedua menampilkan info sudah ada`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val apiRecipe = sampleRecipe(recipeKey = "api:52772", source = RecipeSource.API)
+            val fakeRepo = FakeDetailRepository(initialObserved = apiRecipe)
+            val fakeShoppingRepo = FakeDetailShoppingRepository()
+            val viewModel = createViewModel(
+                recipeKey = "api:52772",
+                fakeRepo = fakeRepo,
+                fakeShoppingRepo = fakeShoppingRepo,
+                dispatcher = dispatcher
+            )
+
+            advanceUntilIdle()
+            viewModel.onAddToShoppingClick()
+            advanceUntilIdle()
+
+            assertEquals(listOf(Triple("uid-default", "api:52772", 1.0)), fakeShoppingRepo.addCalls)
+            assertEquals(
+                DetailUiMessage.Resource(
+                    resId = R.string.detail_add_shopping_success,
+                    showGoToShoppingAction = true
+                ),
+                viewModel.uiState.value.message
+            )
+
+            viewModel.onMessageShown()
+            viewModel.onAddToShoppingClick()
+            advanceUntilIdle()
+
+            assertEquals(2, fakeShoppingRepo.addCalls.size)
+            assertEquals(
+                DetailUiMessage.Resource(
+                    resId = R.string.detail_add_shopping_already_added,
+                    showGoToShoppingAction = true
+                ),
+                viewModel.uiState.value.message
+            )
+        }
+
+    @Test
+    fun `tambah ke belanja saat uid null tidak crash dan menampilkan pesan login`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val apiRecipe = sampleRecipe(recipeKey = "api:52772", source = RecipeSource.API)
+        val fakeRepo = FakeDetailRepository(initialObserved = apiRecipe)
+        val fakeShoppingRepo = FakeDetailShoppingRepository()
+        val viewModel = createViewModel(
+            recipeKey = "api:52772",
+            fakeRepo = fakeRepo,
+            fakeShoppingRepo = fakeShoppingRepo,
+            currentUid = null,
+            dispatcher = dispatcher
+        )
+
+        advanceUntilIdle()
+        viewModel.onAddToShoppingClick()
+        advanceUntilIdle()
+
+        assertTrue(fakeShoppingRepo.addCalls.isEmpty())
+        assertEquals(
+            DetailUiMessage.Resource(R.string.detail_add_shopping_login_required),
+            viewModel.uiState.value.message
+        )
+    }
+
     private fun createViewModel(
         recipeKey: String,
         fakeRepo: FakeDetailRepository,
         fakeFavoriteRepo: FakeDetailFavoriteRepository = FakeDetailFavoriteRepository(),
+        fakeShoppingRepo: FakeDetailShoppingRepository = FakeDetailShoppingRepository(),
         currentUid: String? = "uid-default",
         onlineFlow: MutableStateFlow<Boolean> = MutableStateFlow(true),
         dispatcher: CoroutineDispatcher
@@ -305,6 +376,7 @@ class DetailViewModelTest {
             recipeRepository = fakeRepo,
             authRepository = authRepository,
             toggleFavorite = ToggleFavorite(fakeFavoriteRepo, authRepository),
+            addRecipeToShopping = AddRecipeToShopping(fakeShoppingRepo, authRepository),
             connectivityObserver = connectivity,
             dispatcherProvider = dispatcherProvider
         )
@@ -442,6 +514,48 @@ class DetailViewModelTest {
             AppResult.Success(Unit)
 
         override suspend fun removeFavorite(uid: String, recipeKey: String): AppResult<Unit> =
+            AppResult.Success(Unit)
+    }
+
+    private class FakeDetailShoppingRepository : ShoppingRepository {
+        val addCalls = mutableListOf<Triple<String, String, Double>>()
+        private val addedKeys = mutableSetOf<Pair<String, String>>()
+
+        override fun observeShoppingItems(uid: String): Flow<List<ShoppingItem>> = flowOf(emptyList())
+        override fun observeShoppingRecipes(uid: String): Flow<List<ShoppingRecipe>> =
+            flowOf(emptyList())
+
+        override suspend fun addRecipeToShopping(
+            uid: String,
+            recipeKey: String,
+            multiplier: Double
+        ): AppResult<Unit> {
+            addCalls.add(Triple(uid, recipeKey, multiplier))
+            return if (addedKeys.add(uid to recipeKey)) {
+                AppResult.Success(Unit)
+            } else {
+                AppResult.Error(AppError.Validation("ALREADY_ADDED"))
+            }
+        }
+
+        override suspend fun removeRecipeFromShopping(
+            uid: String,
+            shoppingRecipeId: String
+        ): AppResult<Unit> = AppResult.Success(Unit)
+
+        override suspend fun addManualItem(
+            uid: String,
+            name: String,
+            measure: String
+        ): AppResult<Unit> = AppResult.Success(Unit)
+
+        override suspend fun toggleItemChecked(
+            uid: String,
+            itemId: String,
+            isChecked: Boolean
+        ): AppResult<Unit> = AppResult.Success(Unit)
+
+        override suspend fun deleteItem(uid: String, itemId: String): AppResult<Unit> =
             AppResult.Success(Unit)
     }
 }

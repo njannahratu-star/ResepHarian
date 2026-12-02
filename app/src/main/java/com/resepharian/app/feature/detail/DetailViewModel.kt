@@ -10,6 +10,8 @@ import com.resepharian.app.core.common.DispatcherProvider
 import com.resepharian.app.core.util.ConnectivityObserver
 import com.resepharian.app.domain.repository.AuthRepository
 import com.resepharian.app.domain.repository.RecipeRepository
+import com.resepharian.app.domain.usecase.AddRecipeToShopping
+import com.resepharian.app.domain.usecase.AddRecipeToShoppingResult
 import com.resepharian.app.domain.usecase.ToggleFavorite
 import com.resepharian.app.navigation.Routes
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,6 +38,7 @@ class DetailViewModel @Inject constructor(
     private val recipeRepository: RecipeRepository,
     private val authRepository: AuthRepository,
     private val toggleFavorite: ToggleFavorite,
+    private val addRecipeToShopping: AddRecipeToShopping,
     private val connectivityObserver: ConnectivityObserver,
     private val dispatcherProvider: DispatcherProvider
 ) : ViewModel() {
@@ -93,6 +96,37 @@ class DetailViewModel @Inject constructor(
                     }
                     _uiState.update { it.copy(message = msg) }
                 }
+            }
+        }
+    }
+
+    fun onAddToShoppingClick() {
+        val key = activeRecipeKey
+        if (key.isBlank() || _uiState.value.isAddingToShopping) return
+        _uiState.update { it.copy(isAddingToShopping = true) }
+        viewModelScope.launch(dispatcherProvider.main) {
+            val msg = when (val result = addRecipeToShopping(key)) {
+                AddRecipeToShoppingResult.Added -> DetailUiMessage.Resource(
+                    resId = R.string.detail_add_shopping_success,
+                    showGoToShoppingAction = true
+                )
+
+                AddRecipeToShoppingResult.AlreadyAdded -> DetailUiMessage.Resource(
+                    resId = R.string.detail_add_shopping_already_added,
+                    showGoToShoppingAction = true
+                )
+
+                is AddRecipeToShoppingResult.Failure -> if (result.error is AppError.Auth) {
+                    DetailUiMessage.Resource(R.string.detail_add_shopping_login_required)
+                } else {
+                    DetailUiMessage.Resource(R.string.detail_add_shopping_error)
+                }
+            }
+            _uiState.update {
+                it.copy(
+                    isAddingToShopping = false,
+                    message = msg
+                )
             }
         }
     }

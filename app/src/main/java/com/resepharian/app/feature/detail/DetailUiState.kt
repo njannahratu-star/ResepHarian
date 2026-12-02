@@ -42,7 +42,10 @@ sealed interface DetailContentState {
  * Pesan satu kali tampil untuk snackbar pada layar Detail Resep S07.
  */
 sealed interface DetailUiMessage {
-    data class Resource(@param:StringRes val resId: Int) : DetailUiMessage
+    data class Resource(
+        @param:StringRes val resId: Int,
+        val showGoToShoppingAction: Boolean = false
+    ) : DetailUiMessage
 }
 
 /**
@@ -52,6 +55,7 @@ data class DetailUiState(
     val contentState: DetailContentState = DetailContentState.Loading,
     val isFavorite: Boolean = false,
     val isFavoriteEnabled: Boolean = false,
+    val isAddingToShopping: Boolean = false,
     val isOnline: Boolean = true,
     val message: DetailUiMessage? = null
 )

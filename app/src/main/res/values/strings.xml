@@ -83,6 +83,13 @@
     <string name="detail_error_server">Terjadi gangguan pada server (%1$d). Silakan coba lagi.</string>
     <string name="detail_error_not_found">Resep tidak ditemukan.</string>
     <string name="detail_error_unknown">Terjadi kesalahan saat memuat detail resep.</string>
+    <string name="detail_add_to_shopping_button">Tambah ke belanja</string>
+    <string name="detail_add_to_shopping_adding">Menambahkan…</string>
+    <string name="detail_add_shopping_success">Bahan ditambahkan</string>
+    <string name="detail_add_shopping_already_added">Resep sudah ada di daftar belanja</string>
+    <string name="detail_add_shopping_action">Lihat</string>
+    <string name="detail_add_shopping_login_required">Masuk terlebih dahulu untuk menambahkan ke daftar belanja.</string>
+    <string name="detail_add_shopping_error">Gagal menambahkan bahan ke daftar belanja.</string>
 
     <!-- Layar Autentikasi (S01-S04) -->
     <string name="auth_email_label">Email</string>
@@ -156,6 +163,17 @@
     <string name="favorite_login_required">Masuk terlebih dahulu untuk menyimpan resep favorit.</string>
     <string name="favorite_recipe_image_description">Foto resep %1$s</string>
     <string name="favorite_toggle_error">Gagal memperbarui status favorit.</string>
+    <string name="favorite_select_mode_button">Pilih</string>
+    <string name="favorite_select_cancel_button">Batal</string>
+    <string name="favorite_select_count">%1$d dipilih</string>
+    <string name="favorite_select_add_to_shopping">Tambah ke belanja (%1$d)</string>
+    <string name="favorite_select_checkbox_description">Pilih resep %1$s</string>
+    <string name="favorite_select_empty_selection">Pilih minimal satu resep terlebih dahulu.</string>
+    <string name="favorite_select_login_required">Masuk terlebih dahulu untuk menambahkan ke daftar belanja.</string>
+    <string name="favorite_select_summary_added">%1$d resep ditambahkan ke daftar belanja.</string>
+    <string name="favorite_select_summary_already_added">%1$d resep sudah ada di daftar belanja.</string>
+    <string name="favorite_select_summary_mixed">%1$d resep ditambahkan, %2$d sudah ada di daftar belanja.</string>
+    <string name="favorite_select_summary_with_failed">%1$d ditambahkan, %2$d sudah ada, %3$d gagal.</string>
 
     <!-- Layar Daftar Belanja (S10) -->
     <string name="shopping_empty_title">Daftar belanja masih kosong</string>

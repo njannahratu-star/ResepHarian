@@ -8,8 +8,12 @@ import com.resepharian.app.core.util.ConnectivityObserver
 import com.resepharian.app.data.local.dao.FavoriteDao
 import com.resepharian.app.data.local.entity.FavoriteEntity
 import com.resepharian.app.data.local.entity.RecipeEntity
+import com.resepharian.app.domain.model.ShoppingItem
+import com.resepharian.app.domain.model.ShoppingRecipe
 import com.resepharian.app.domain.model.UserProfile
 import com.resepharian.app.domain.repository.AuthRepository
+import com.resepharian.app.domain.repository.ShoppingRepository
+import com.resepharian.app.domain.usecase.AddRecipeToShopping
 import com.resepharian.app.domain.usecase.ObserveFavorites
 import com.resepharian.app.domain.usecase.ToggleFavorite
 import com.resepharian.app.feature.favorite.FavoriteContentState
@@ -132,8 +136,10 @@ class FavoriteRepositoryImplTest {
             val uidFlow = MutableStateFlow<String?>("uid-a")
             val authRepo = FakeFavoriteAuthRepository(uidFlow)
             val observeFavorites = ObserveFavorites(repository, authRepo)
+            val addRecipeToShopping = AddRecipeToShopping(FakeNoOpShoppingRepository(), authRepo)
             val viewModel = FavoriteViewModel(
                 observeFavorites = observeFavorites,
+                addRecipeToShopping = addRecipeToShopping,
                 connectivityObserver = object : ConnectivityObserver {
                     override val isOnline: Flow<Boolean> = MutableStateFlow(false)
                 },
@@ -293,5 +299,37 @@ class FavoriteRepositoryImplTest {
 
         override suspend fun deleteAccount(): AppResult<Unit> = AppResult.Success(Unit)
         override suspend fun getSignInProviders(): Set<String> = emptySet()
+    }
+
+    private class FakeNoOpShoppingRepository : ShoppingRepository {
+        override fun observeShoppingItems(uid: String): Flow<List<ShoppingItem>> = flowOf(emptyList())
+        override fun observeShoppingRecipes(uid: String): Flow<List<ShoppingRecipe>> =
+            flowOf(emptyList())
+
+        override suspend fun addRecipeToShopping(
+            uid: String,
+            recipeKey: String,
+            multiplier: Double
+        ): AppResult<Unit> = AppResult.Success(Unit)
+
+        override suspend fun removeRecipeFromShopping(
+            uid: String,
+            shoppingRecipeId: String
+        ): AppResult<Unit> = AppResult.Success(Unit)
+
+        override suspend fun addManualItem(
+            uid: String,
+            name: String,
+            measure: String
+        ): AppResult<Unit> = AppResult.Success(Unit)
+
+        override suspend fun toggleItemChecked(
+            uid: String,
+            itemId: String,
+            isChecked: Boolean
+        ): AppResult<Unit> = AppResult.Success(Unit)
+
+        override suspend fun deleteItem(uid: String, itemId: String): AppResult<Unit> =
+            AppResult.Success(Unit)
     }
 }

@@ -1,5 +1,6 @@
 package com.resepharian.app.feature.favorite
 
+import androidx.annotation.StringRes
 import com.resepharian.app.domain.model.Recipe
 
 /**
@@ -12,10 +13,27 @@ sealed interface FavoriteContentState {
 }
 
 /**
+ * Pesan satu kali tampil untuk snackbar pada layar Favorit S09.
+ */
+sealed interface FavoriteUiMessage {
+    data class BatchAddSummary(
+        val addedCount: Int,
+        val alreadyAddedCount: Int,
+        val failedCount: Int
+    ) : FavoriteUiMessage
+
+    data class Resource(@param:StringRes val resId: Int) : FavoriteUiMessage
+}
+
+/**
  * State lengkap layar Favorit S09 yang diekspos oleh [FavoriteViewModel].
  */
 data class FavoriteUiState(
     val contentState: FavoriteContentState = FavoriteContentState.Loading,
     val isOnline: Boolean = true,
-    val isLoggedIn: Boolean = true
+    val isLoggedIn: Boolean = true,
+    val isSelectionMode: Boolean = false,
+    val selectedRecipeKeys: Set<String> = emptySet(),
+    val isAddingSelected: Boolean = false,
+    val message: FavoriteUiMessage? = null
 )

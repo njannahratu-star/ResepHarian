@@ -17,13 +17,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +58,7 @@ import com.resepharian.app.ui.theme.ResepHarianTheme
 fun DetailScreen(
     recipeKey: String,
     modifier: Modifier = Modifier,
+    onNavigateToShopping: () -> Unit = {},
     viewModel: DetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -67,11 +71,24 @@ fun DetailScreen(
 
     LaunchedEffect(uiState.message) {
         val current = uiState.message ?: return@LaunchedEffect
-        val text = when (current) {
-            is DetailUiMessage.Resource -> context.getString(current.resId)
+        val (text, showAction) = when (current) {
+            is DetailUiMessage.Resource ->
+                context.getString(current.resId) to current.showGoToShoppingAction
         }
-        snackbarHostState.showSnackbar(text)
+        val actionLabel = if (showAction) {
+            context.getString(R.string.detail_add_shopping_action)
+        } else {
+            null
+        }
+        val snackbarResult = snackbarHostState.showSnackbar(
+            message = text,
+            actionLabel = actionLabel,
+            duration = SnackbarDuration.Short
+        )
         viewModel.onMessageShown()
+        if (snackbarResult == SnackbarResult.ActionPerformed) {
+            onNavigateToShopping()
+        }
     }
 
     DetailContent(
@@ -79,6 +96,7 @@ fun DetailScreen(
         snackbarHostState = snackbarHostState,
         onRetry = viewModel::retry,
         onToggleFavorite = viewModel::onToggleFavoriteClick,
+        onAddToShopping = viewModel::onAddToShoppingClick,
         onWatchVideoClick = { url ->
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             try {
@@ -104,6 +122,7 @@ internal fun DetailContent(
     snackbarHostState: SnackbarHostState,
     onRetry: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onAddToShopping: () -> Unit,
     onWatchVideoClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -128,7 +147,9 @@ internal fun DetailContent(
                         recipe = content.recipe,
                         isFavorite = uiState.isFavorite,
                         isFavoriteEnabled = uiState.isFavoriteEnabled,
+                        isAddingToShopping = uiState.isAddingToShopping,
                         onToggleFavorite = onToggleFavorite,
+                        onAddToShopping = onAddToShopping,
                         onWatchVideoClick = onWatchVideoClick
                     )
                 }
@@ -146,7 +167,9 @@ private fun DetailRecipeBody(
     recipe: DetailRecipeUi,
     isFavorite: Boolean,
     isFavoriteEnabled: Boolean,
+    isAddingToShopping: Boolean,
     onToggleFavorite: () -> Unit,
+    onAddToShopping: () -> Unit,
     onWatchVideoClick: (String) -> Unit
 ) {
     LazyColumn(
@@ -216,6 +239,27 @@ private fun DetailRecipeBody(
                     text = metadata,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        item {
+            Button(
+                onClick = onAddToShopping,
+                enabled = !isAddingToShopping,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            ) {
+                Text(
+                    text = stringResource(
+                        id = if (isAddingToShopping) {
+                            R.string.detail_add_to_shopping_adding
+                        } else {
+                            R.string.detail_add_to_shopping_button
+                        }
+                    ),
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }
@@ -374,6 +418,7 @@ private fun DetailContentPreview() {
             snackbarHostState = SnackbarHostState(),
             onRetry = {},
             onToggleFavorite = {},
+            onAddToShopping = {},
             onWatchVideoClick = {}
         )
     }

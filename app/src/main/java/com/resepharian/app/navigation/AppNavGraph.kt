@@ -219,7 +219,10 @@ fun AppNavGraph(
                 )
             ) { entry ->
                 DetailScreen(
-                    recipeKey = entry.arguments?.getString(Routes.ARG_RECIPE_KEY).orEmpty()
+                    recipeKey = entry.arguments?.getString(Routes.ARG_RECIPE_KEY).orEmpty(),
+                    onNavigateToShopping = {
+                        navController.navigateToBottomTab(Routes.SHOPPING)
+                    }
                 )
             }
             composable(
