@@ -64,6 +64,7 @@ data class ShoppingUiState(
     val isOnline: Boolean = true,
     val isLoggedIn: Boolean = true,
     val addDialog: AddManualDialogState = AddManualDialogState(),
+    val pendingShareText: String? = null,
     val message: ShoppingUiMessage? = null
 )
 

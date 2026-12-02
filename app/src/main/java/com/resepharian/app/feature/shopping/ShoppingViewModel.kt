@@ -7,6 +7,8 @@ import com.resepharian.app.core.common.AppError
 import com.resepharian.app.core.common.AppResult
 import com.resepharian.app.core.common.DispatcherProvider
 import com.resepharian.app.core.util.ConnectivityObserver
+import com.resepharian.app.core.util.ShareTextBuilder
+import com.resepharian.app.domain.model.ShoppingItem
 import com.resepharian.app.domain.usecase.AddManualShoppingItem
 import com.resepharian.app.domain.usecase.DeleteShoppingItem
 import com.resepharian.app.domain.usecase.ObserveShoppingList
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 /**
@@ -37,6 +40,7 @@ class ShoppingViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(ShoppingUiState())
     val uiState: StateFlow<ShoppingUiState> = _uiState.asStateFlow()
+    private var latestItems: List<ShoppingItem> = emptyList()
 
     init {
         viewModelScope.launch(dispatcherProvider.main) {
@@ -44,6 +48,7 @@ class ShoppingViewModel @Inject constructor(
                 observeShoppingList.observeItems(),
                 observeShoppingList.observeRecipes()
             ) { items, recipes ->
+                latestItems = items
                 if (items.isEmpty() && recipes.isEmpty()) {
                     ShoppingContentState.Empty
                 } else {
@@ -172,6 +177,27 @@ class ShoppingViewModel @Inject constructor(
                     handleActionResult(result)
                 }
             }
+        }
+    }
+
+    fun onShareClick(date: LocalDate = LocalDate.now()) {
+        val shareText = ShareTextBuilder.build(latestItems, date)
+        if (shareText == null) {
+            _uiState.update {
+                it.copy(message = ShoppingUiMessage.Resource(R.string.shopping_share_empty))
+            }
+            return
+        }
+        _uiState.update { it.copy(pendingShareText = shareText) }
+    }
+
+    fun onShareHandled() {
+        _uiState.update { it.copy(pendingShareText = null) }
+    }
+
+    fun onShareUnavailable() {
+        _uiState.update {
+            it.copy(message = ShoppingUiMessage.Resource(R.string.shopping_share_unavailable))
         }
     }
 

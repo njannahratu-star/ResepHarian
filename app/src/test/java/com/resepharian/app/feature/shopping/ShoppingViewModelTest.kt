@@ -34,6 +34,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShoppingViewModelTest {
@@ -158,6 +159,90 @@ class ShoppingViewModelTest {
             assertEquals(listOf("uid-a" to "sr-1"), env.shoppingRepo.removeRecipeCalls)
             assertEquals(listOf("uid-a" to "item-1"), env.shoppingRepo.deleteItemCalls)
             assertEquals(ShoppingContentState.Empty, viewModel.uiState.value.contentState)
+        }
+
+    @Test
+    fun `bagikan saat daftar kosong atau semua item tercentang menampilkan info dan tidak membuka chooser`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val env = TestEnv(dispatcher)
+            val viewModel = env.createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onShareClick(LocalDate.of(2026, 11, 4))
+            assertNull(viewModel.uiState.value.pendingShareText)
+            assertEquals(
+                ShoppingUiMessage.Resource(R.string.shopping_share_empty),
+                viewModel.uiState.value.message
+            )
+
+            viewModel.onMessageShown()
+            env.itemsFlow.value = listOf(
+                ShoppingItem(
+                    id = "item-checked",
+                    uid = "uid-a",
+                    nameKey = "salt",
+                    displayName = "Garam",
+                    isChecked = true,
+                    createdAt = 100L,
+                    updatedAt = 100L,
+                    sources = listOf(ShoppingItemSource("s1", "item-checked", null, "1 sdt", 100L))
+                )
+            )
+            advanceUntilIdle()
+
+            viewModel.onShareClick(LocalDate.of(2026, 11, 4))
+            assertNull(viewModel.uiState.value.pendingShareText)
+            assertEquals(
+                ShoppingUiMessage.Resource(R.string.shopping_share_empty),
+                viewModel.uiState.value.message
+            )
+        }
+
+    @Test
+    fun `bagikan saat ada item belum dicentang menyiapkan teks share dan dapat dibersihkan`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val env = TestEnv(dispatcher)
+            env.itemsFlow.value = listOf(
+                ShoppingItem(
+                    id = "item-unchecked",
+                    uid = "uid-a",
+                    nameKey = "garlic",
+                    displayName = "Bawang putih",
+                    isChecked = false,
+                    createdAt = 100L,
+                    updatedAt = 100L,
+                    sources = listOf(
+                        ShoppingItemSource("s1", "item-unchecked", "sr-1", "2 siung", 100L),
+                        ShoppingItemSource("s2", "item-unchecked", "sr-2", "1 sdt", 200L)
+                    )
+                ),
+                ShoppingItem(
+                    id = "item-checked",
+                    uid = "uid-a",
+                    nameKey = "salt",
+                    displayName = "Garam",
+                    isChecked = true,
+                    createdAt = 300L,
+                    updatedAt = 300L
+                )
+            )
+
+            val viewModel = env.createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onShareClick(LocalDate.of(2026, 11, 4))
+            val expected = """
+                Daftar Belanja ResepHarian
+                4 November 2026
+                - Bawang putih: 2 siung + 1 sdt
+            """.trimIndent()
+            assertEquals(expected, viewModel.uiState.value.pendingShareText)
+            assertNull(viewModel.uiState.value.message)
+
+            viewModel.onShareHandled()
+            assertNull(viewModel.uiState.value.pendingShareText)
         }
 
     private class TestEnv(dispatcher: CoroutineDispatcher) {

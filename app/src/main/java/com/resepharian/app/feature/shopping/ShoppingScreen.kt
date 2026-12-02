@@ -1,5 +1,7 @@
 package com.resepharian.app.feature.shopping
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
@@ -66,6 +69,9 @@ fun ShoppingScreen(
         onManualNameChanged = viewModel::onManualNameChanged,
         onManualMeasureChanged = viewModel::onManualMeasureChanged,
         onSubmitManualItem = viewModel::onSubmitManualItem,
+        onShareClick = { viewModel.onShareClick() },
+        onShareHandled = viewModel::onShareHandled,
+        onShareUnavailable = viewModel::onShareUnavailable,
         onMessageShown = viewModel::onMessageShown,
         modifier = modifier
     )
@@ -85,10 +91,15 @@ internal fun ShoppingContent(
     onManualNameChanged: (String) -> Unit,
     onManualMeasureChanged: (String) -> Unit,
     onSubmitManualItem: () -> Unit,
+    onShareClick: () -> Unit,
+    onShareHandled: () -> Unit,
+    onShareUnavailable: () -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val chooserTitle = stringResource(id = R.string.shopping_share_chooser_title)
     val pendingMessage = (uiState.message as? ShoppingUiMessage.Resource)?.let {
         stringResource(id = it.resId)
     }
@@ -97,6 +108,21 @@ internal fun ShoppingContent(
         if (pendingMessage != null) {
             snackbarHostState.showSnackbar(pendingMessage)
             onMessageShown()
+        }
+    }
+
+    LaunchedEffect(uiState.pendingShareText) {
+        val shareText = uiState.pendingShareText ?: return@LaunchedEffect
+        onShareHandled()
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        val chooserIntent = Intent.createChooser(sendIntent, chooserTitle)
+        try {
+            context.startActivity(chooserIntent)
+        } catch (_: ActivityNotFoundException) {
+            onShareUnavailable()
         }
     }
 
@@ -121,12 +147,29 @@ internal fun ShoppingContent(
                 .padding(innerPadding)
         ) {
             OfflineBanner(isOffline = !uiState.isOnline)
-            Text(
-                text = stringResource(id = R.string.shopping_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(id = R.string.shopping_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(
+                    onClick = onShareClick,
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_shopping_share),
+                        contentDescription = stringResource(id = R.string.shopping_share_button_description),
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+            }
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -438,6 +481,9 @@ private fun ShoppingContentPreview() {
             onManualNameChanged = {},
             onManualMeasureChanged = {},
             onSubmitManualItem = {},
+            onShareClick = {},
+            onShareHandled = {},
+            onShareUnavailable = {},
             onMessageShown = {}
         )
     }

@@ -178,4 +178,8 @@
     <string name="shopping_error_name_too_long">Nama bahan maksimal 60 karakter</string>
     <string name="shopping_error_measure_too_long">Takaran maksimal 30 karakter</string>
     <string name="shopping_error_action">Gagal memperbarui daftar belanja.</string>
+    <string name="shopping_share_button_description">Bagikan daftar belanja</string>
+    <string name="shopping_share_chooser_title">Bagikan daftar belanja</string>
+    <string name="shopping_share_empty">Tidak ada item belum dicentang untuk dibagikan.</string>
+    <string name="shopping_share_unavailable">Tidak ada aplikasi yang mendukung berbagi teks.</string>
 </resources>
