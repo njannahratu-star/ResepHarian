@@ -29,3 +29,4 @@
 - [x] T-040: Fitur Favorit (`FavoriteRepositoryImpl`, `ToggleFavorite`, `ObserveFavorites`, binding di `RepositoryModule`, layar Favorit S09 `FavoriteScreen`/`FavoriteViewModel`/`FavoriteUiState`, tombol favorit di S07 `DetailScreen`/`DetailViewModel`, serta `FavoriteRepositoryImplTest`)
 - [x] T-041: Inti Daftar Belanja (`ShoppingTextFormatter`, `ShoppingRepositoryImpl`, `AddRecipeToShopping`, binding di `RepositoryModule`, dan `ShoppingRepositoryImplTest`)
 - [x] T-042: Kelola Daftar Belanja (`RemoveRecipeFromShopping`, `ToggleShoppingItem`, `DeleteShoppingItem`, `AddManualShoppingItem`, validasi panjang BR-18 di `ShoppingRepositoryImpl`, dan tes unit T-042 di `ShoppingRepositoryImplTest`)
+- [x] T-043: Layar Daftar Belanja S10 (`ObserveShoppingList`, `ShoppingScreen`, `ShoppingViewModel`, `ShoppingUiState`, dan `ShoppingViewModelTest`)
