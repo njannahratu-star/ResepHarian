@@ -33,3 +33,4 @@
 - [x] T-044: Bagikan Daftar Belanja (`ShareTextBuilder`, tombol bagikan & `ACTION_SEND` di `ShoppingScreen`/`ShoppingViewModel`, `ShareTextBuilderTest`, dan tes di `ShoppingViewModelTest`)
 - [x] T-045: Tombol Tambah ke Belanja (`DetailScreen`/`DetailViewModel`/`DetailUiState` + aksi menuju S10, multi-pilih di `FavoriteScreen`/`FavoriteViewModel`/`FavoriteUiState`, dan tes di `DetailViewModelTest` & `FavoriteViewModelTest`)
 - [x] T-052: Repository & Validasi Resep Sendiri (`RecipeValidator`, `MyRecipeRepositoryImpl`, `SaveMyRecipe`, `DeleteMyRecipe`, `ObserveMyRecipes`, binding di `RepositoryModule`, `RecipeValidatorTest`, dan `MyRecipeRepositoryImplTest`)
+- [x] T-060: Sinkronisasi Push ke Firestore (`FirestoreDataSource`, `SyncManager`, `SyncWorker`, `SyncModule`, penjadwalan WorkManager, pembaruan DAO/repository terkait, dan `SyncManagerTest`)
