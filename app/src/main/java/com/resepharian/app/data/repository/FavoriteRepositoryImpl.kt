@@ -6,6 +6,7 @@ import com.resepharian.app.core.common.DispatcherProvider
 import com.resepharian.app.data.local.dao.FavoriteDao
 import com.resepharian.app.data.local.entity.FavoriteEntity
 import com.resepharian.app.data.local.mapper.toDomain
+import com.resepharian.app.data.sync.SyncScheduler
 import com.resepharian.app.domain.model.Recipe
 import com.resepharian.app.domain.repository.FavoriteRepository
 import kotlinx.coroutines.CancellationException
@@ -23,17 +24,20 @@ import javax.inject.Inject
 class FavoriteRepositoryImpl internal constructor(
     private val favoriteDao: FavoriteDao,
     private val dispatcherProvider: DispatcherProvider,
-    private val nowMillisProvider: () -> Long
+    private val nowMillisProvider: () -> Long,
+    private val scheduleSyncPush: () -> Unit = {}
 ) : FavoriteRepository {
 
     @Inject
     constructor(
         favoriteDao: FavoriteDao,
-        dispatcherProvider: DispatcherProvider
+        dispatcherProvider: DispatcherProvider,
+        syncScheduler: SyncScheduler
     ) : this(
         favoriteDao = favoriteDao,
         dispatcherProvider = dispatcherProvider,
-        nowMillisProvider = System::currentTimeMillis
+        nowMillisProvider = System::currentTimeMillis,
+        scheduleSyncPush = { syncScheduler.scheduleImmediatePush() }
     )
 
     override fun observeFavoriteRecipes(uid: String): Flow<List<Recipe>> {
@@ -149,7 +153,9 @@ class FavoriteRepositoryImpl internal constructor(
             return@withContext AppResult.Error(AppError.Validation("Kunci resep kosong"))
         }
         try {
-            AppResult.Success(block(cleanUid, cleanKey))
+            val result = block(cleanUid, cleanKey)
+            scheduleSyncPush()
+            AppResult.Success(result)
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {

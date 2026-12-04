@@ -96,6 +96,20 @@ interface ShoppingDao {
 
     @Query(
         """
+        UPDATE shopping_recipe
+        SET syncState = 0, updatedAt = :serverUpdatedAt
+        WHERE uid = :uid AND id = :id AND updatedAt = :expectedUpdatedAt AND syncState = 1
+        """
+    )
+    suspend fun markShoppingRecipeSyncedWithTimestamp(
+        uid: String,
+        id: String,
+        expectedUpdatedAt: Long,
+        serverUpdatedAt: Long
+    ): Int
+
+    @Query(
+        """
         DELETE FROM shopping_recipe
         WHERE uid = :uid AND isDeleted = 1 AND syncState = 0
         """
@@ -189,6 +203,20 @@ interface ShoppingDao {
         uid: String,
         id: String,
         updatedAt: Long
+    ): Int
+
+    @Query(
+        """
+        UPDATE shopping_item
+        SET syncState = 0, updatedAt = :serverUpdatedAt
+        WHERE uid = :uid AND id = :id AND updatedAt = :expectedUpdatedAt AND syncState = 1
+        """
+    )
+    suspend fun markShoppingItemSyncedWithTimestamp(
+        uid: String,
+        id: String,
+        expectedUpdatedAt: Long,
+        serverUpdatedAt: Long
     ): Int
 
     @Query(

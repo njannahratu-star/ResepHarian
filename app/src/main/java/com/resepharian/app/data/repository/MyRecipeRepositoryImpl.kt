@@ -8,6 +8,7 @@ import com.resepharian.app.core.util.RecipeValidator
 import com.resepharian.app.data.local.dao.RecipeDao
 import com.resepharian.app.data.local.mapper.toDomain
 import com.resepharian.app.data.local.mapper.toEntity
+import com.resepharian.app.data.sync.SyncScheduler
 import com.resepharian.app.domain.model.Ingredient
 import com.resepharian.app.domain.model.Recipe
 import com.resepharian.app.domain.model.RecipeSource
@@ -28,18 +29,21 @@ class MyRecipeRepositoryImpl internal constructor(
     private val recipeDao: RecipeDao,
     private val dispatcherProvider: DispatcherProvider,
     private val nowMillisProvider: () -> Long,
-    private val idGenerator: () -> String
+    private val idGenerator: () -> String,
+    private val scheduleSyncPush: () -> Unit = {}
 ) : MyRecipeRepository {
 
     @Inject
     constructor(
         recipeDao: RecipeDao,
-        dispatcherProvider: DispatcherProvider
+        dispatcherProvider: DispatcherProvider,
+        syncScheduler: SyncScheduler
     ) : this(
         recipeDao = recipeDao,
         dispatcherProvider = dispatcherProvider,
         nowMillisProvider = System::currentTimeMillis,
-        idGenerator = { UUID.randomUUID().toString() }
+        idGenerator = { UUID.randomUUID().toString() },
+        scheduleSyncPush = { syncScheduler.scheduleImmediatePush() }
     )
 
     override fun observeMyRecipes(uid: String): Flow<List<Recipe>> {
@@ -136,6 +140,7 @@ class MyRecipeRepositoryImpl internal constructor(
 
                 val persistedIngredients = recipeDao.getIngredientsByRecipeKey(targetKey)
                     .map { it.toDomain() }
+                scheduleSyncPush()
                 AppResult.Success(
                     savedRecipe.copy(
                         ingredients = persistedIngredients.ifEmpty { cleanIngredients }
@@ -167,6 +172,7 @@ class MyRecipeRepositoryImpl internal constructor(
                     updatedAt = nowMillisProvider()
                 )
                 if (affected > 0) {
+                    scheduleSyncPush()
                     AppResult.Success(Unit)
                 } else {
                     AppResult.Error(AppError.NotFound)

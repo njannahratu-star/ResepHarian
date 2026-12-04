@@ -171,8 +171,26 @@ interface RecipeDao {
 
     @Query(
         """
+        UPDATE recipe
+        SET syncState = 0, updatedAt = :serverUpdatedAt
+        WHERE uid = :uid AND recipeKey = :recipeKey AND updatedAt = :expectedUpdatedAt AND syncState = 1
+        """
+    )
+    suspend fun markSyncedWithTimestamp(
+        uid: String,
+        recipeKey: String,
+        expectedUpdatedAt: Long,
+        serverUpdatedAt: Long
+    ): Int
+
+    @Query(
+        """
         DELETE FROM recipe
-        WHERE uid = :uid AND isDeleted = 1 AND syncState = 0
+        WHERE uid = :uid
+          AND isDeleted = 1
+          AND syncState = 0
+          AND recipeKey NOT IN (SELECT recipeKey FROM favorite)
+          AND recipeKey NOT IN (SELECT recipeKey FROM shopping_recipe)
         """
     )
     suspend fun purgeTombstones(uid: String): Int

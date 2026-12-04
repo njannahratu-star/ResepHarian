@@ -14,6 +14,7 @@ import com.resepharian.app.data.local.entity.ShoppingItemSourceEntity
 import com.resepharian.app.data.local.entity.ShoppingRecipeEntity
 import com.resepharian.app.data.local.mapper.toDomain
 import com.resepharian.app.data.local.mapper.toEntity
+import com.resepharian.app.data.sync.SyncScheduler
 import com.resepharian.app.domain.model.ShoppingItem
 import com.resepharian.app.domain.model.ShoppingRecipe
 import com.resepharian.app.domain.repository.ShoppingRepository
@@ -37,7 +38,8 @@ class ShoppingRepositoryImpl internal constructor(
     private val dispatcherProvider: DispatcherProvider,
     private val runInTransaction: suspend (suspend () -> AppResult<Unit>) -> AppResult<Unit>,
     private val nowMillisProvider: () -> Long,
-    private val idGenerator: () -> String
+    private val idGenerator: () -> String,
+    private val scheduleSyncPush: () -> Unit = {}
 ) : ShoppingRepository {
 
     @Inject
@@ -45,14 +47,16 @@ class ShoppingRepositoryImpl internal constructor(
         appDatabase: AppDatabase,
         shoppingDao: ShoppingDao,
         recipeDao: RecipeDao,
-        dispatcherProvider: DispatcherProvider
+        dispatcherProvider: DispatcherProvider,
+        syncScheduler: SyncScheduler
     ) : this(
         shoppingDao = shoppingDao,
         recipeDao = recipeDao,
         dispatcherProvider = dispatcherProvider,
         runInTransaction = { block -> appDatabase.withTransaction { block() } },
         nowMillisProvider = System::currentTimeMillis,
-        idGenerator = { UUID.randomUUID().toString() }
+        idGenerator = { UUID.randomUUID().toString() },
+        scheduleSyncPush = { syncScheduler.scheduleImmediatePush() }
     )
 
     override fun observeShoppingItems(uid: String): Flow<List<ShoppingItem>> {
@@ -329,11 +333,15 @@ class ShoppingRepositoryImpl internal constructor(
             return@withContext AppResult.Error(AppError.Auth(ERROR_USER_NOT_FOUND))
         }
         try {
-            if (inTransaction) {
+            val result = if (inTransaction) {
                 runInTransaction { block(cleanUid) }
             } else {
                 block(cleanUid)
             }
+            if (result is AppResult.Success) {
+                scheduleSyncPush()
+            }
+            result
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {

@@ -581,6 +581,12 @@ class ShoppingRepositoryImplTest {
             emptyList()
 
         override suspend fun markShoppingRecipeSynced(uid: String, id: String, updatedAt: Long): Int = 0
+        override suspend fun markShoppingRecipeSyncedWithTimestamp(
+            uid: String,
+            id: String,
+            expectedUpdatedAt: Long,
+            serverUpdatedAt: Long
+        ): Int = 0
         override suspend fun purgeShoppingRecipeTombstones(uid: String): Int = 0
 
         override fun observeShoppingItems(uid: String): Flow<List<ShoppingItemEntity>> =
@@ -640,6 +646,12 @@ class ShoppingRepositoryImplTest {
             emptyList()
 
         override suspend fun markShoppingItemSynced(uid: String, id: String, updatedAt: Long): Int = 0
+        override suspend fun markShoppingItemSyncedWithTimestamp(
+            uid: String,
+            id: String,
+            expectedUpdatedAt: Long,
+            serverUpdatedAt: Long
+        ): Int = 0
         override suspend fun purgeShoppingItemTombstones(uid: String): Int = 0
 
         override fun observeSourcesForUser(uid: String): Flow<List<ShoppingItemSourceEntity>> =
@@ -729,6 +741,12 @@ class ShoppingRepositoryImplTest {
         override suspend fun deleteRecipeByKey(recipeKey: String): Int = 0
         override suspend fun getPendingSync(uid: String): List<RecipeEntity> = emptyList()
         override suspend fun markSynced(uid: String, recipeKey: String, updatedAt: Long): Int = 0
+        override suspend fun markSyncedWithTimestamp(
+            uid: String,
+            recipeKey: String,
+            expectedUpdatedAt: Long,
+            serverUpdatedAt: Long
+        ): Int = 0
         override suspend fun purgeTombstones(uid: String): Int = 0
         override suspend fun deleteAllUserRecipesByUid(uid: String): Int = 0
     }
