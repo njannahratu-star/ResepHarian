@@ -35,3 +35,4 @@
 - [x] T-052: Repository & Validasi Resep Sendiri (`RecipeValidator`, `MyRecipeRepositoryImpl`, `SaveMyRecipe`, `DeleteMyRecipe`, `ObserveMyRecipes`, binding di `RepositoryModule`, `RecipeValidatorTest`, dan `MyRecipeRepositoryImplTest`)
 - [x] T-060: Sinkronisasi Push ke Firestore (`FirestoreDataSource`, `SyncManager`, `SyncWorker`, `SyncModule`, penjadwalan WorkManager, pembaruan DAO/repository terkait, dan `SyncManagerTest`)
 - [x] T-070: Profil, Tentang, kredit TheMealDB, dan kebijakan privasi (`ProfileScreen`, `AboutScreen`, `SettingsViewModel`, `AppNavGraph`, `docs/index.html`, URL final `settings_privacy_policy_url`, dan `AboutAndProfileUtilsTest`)
+- [x] T-050: Infrastruktur terjemahan EN-ID (`Translator`, `DictionaryTranslator`, `MlKitTranslator`, `CachedTranslator`, `TranslationModule`, dan `CachedTranslatorTest`, `DictionaryTranslatorTest`, `MlKitTranslatorTest`)
