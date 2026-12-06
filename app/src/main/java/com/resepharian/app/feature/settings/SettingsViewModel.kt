@@ -183,6 +183,16 @@ class SettingsViewModel @Inject constructor(
         _uiState.update { it.copy(message = null) }
     }
 
+    fun onPrivacyPolicyOpenFailed() {
+        _uiState.update {
+            it.copy(
+                message = SettingsUiMessage.Resource(
+                    R.string.settings_privacy_policy_open_failed
+                )
+            )
+        }
+    }
+
     fun onNavigationHandled() {
         _uiState.update { it.copy(shouldNavigateToLogin = false) }
     }

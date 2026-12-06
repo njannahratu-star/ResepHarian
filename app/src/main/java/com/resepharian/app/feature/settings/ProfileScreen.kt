@@ -3,17 +3,20 @@ package com.resepharian.app.feature.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -28,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -45,18 +49,20 @@ import com.resepharian.app.ui.components.LoadingView
 import com.resepharian.app.ui.theme.ResepHarianTheme
 
 /**
- * Layar Profil & Pengaturan S13 versi minimal yang terhubung ke [SettingsViewModel].
+ * Layar Profil & Pengaturan S13 yang terhubung ke [SettingsViewModel].
  */
 @Composable
 fun ProfileScreen(
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SettingsViewModel = hiltViewModel()
+    viewModel: SettingsViewModel = hiltViewModel(),
+    onNavigateToAbout: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val googleSignInHelper = remember { GoogleSignInHelper() }
+    val privacyPolicyUrl = stringResource(id = R.string.settings_privacy_policy_url)
 
     LaunchedEffect(uiState.shouldNavigateToLogin) {
         if (uiState.shouldNavigateToLogin) {
@@ -77,7 +83,14 @@ fun ProfileScreen(
 
     ProfileContent(
         uiState = uiState,
+        privacyPolicyUrl = privacyPolicyUrl,
         snackbarHostState = snackbarHostState,
+        onAboutClick = onNavigateToAbout,
+        onPrivacyPolicyClick = {
+            if (!openExternalUrl(context, privacyPolicyUrl)) {
+                viewModel.onPrivacyPolicyOpenFailed()
+            }
+        },
         onLogoutClick = viewModel::onLogoutClick,
         onDismissLogoutDialog = viewModel::dismissLogoutDialog,
         onConfirmLogout = viewModel::confirmLogout,
@@ -94,12 +107,15 @@ fun ProfileScreen(
 }
 
 /**
- * Tampilan stateless layar Profil & Pengaturan S13 versi minimal.
+ * Tampilan stateless layar Profil & Pengaturan S13.
  */
 @Composable
 internal fun ProfileContent(
     uiState: SettingsUiState,
+    privacyPolicyUrl: String,
     snackbarHostState: SnackbarHostState,
+    onAboutClick: () -> Unit,
+    onPrivacyPolicyClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onDismissLogoutDialog: () -> Unit,
     onConfirmLogout: () -> Unit,
@@ -121,6 +137,7 @@ internal fun ProfileContent(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -130,29 +147,71 @@ internal fun ProfileContent(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        val name = uiState.user?.displayName?.takeIf { it.isNotBlank() }
-                            ?: stringResource(id = R.string.settings_default_display_name)
-                        val email = uiState.user?.email?.takeIf { it.isNotBlank() }
-                            ?: stringResource(id = R.string.settings_no_email)
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_nav_profile),
+                            contentDescription = stringResource(
+                                id = R.string.settings_profile_avatar_description
+                            ),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(40.dp)
                         )
-                        Text(
-                            text = email,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            val name = uiState.user?.displayName?.takeIf { it.isNotBlank() }
+                                ?: stringResource(id = R.string.settings_default_display_name)
+                            val email = uiState.user?.email?.takeIf { it.isNotBlank() }
+                                ?: stringResource(id = R.string.settings_no_email)
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = email,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = stringResource(id = R.string.settings_section_info),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                OutlinedButton(
+                    onClick = onAboutClick,
+                    enabled = !uiState.isProcessing,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.settings_about_button),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+                PrivacyPolicySection(
+                    privacyPolicyUrl = privacyPolicyUrl,
+                    enabled = !uiState.isProcessing,
+                    onClick = onPrivacyPolicyClick
+                )
+
+                Text(
+                    text = stringResource(id = R.string.settings_section_account),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 OutlinedButton(
                     onClick = onLogoutClick,
                     enabled = !uiState.isProcessing,
@@ -347,7 +406,10 @@ private fun ProfileContentPreview() {
                     email = "sari@example.com"
                 )
             ),
+            privacyPolicyUrl = "",
             snackbarHostState = SnackbarHostState(),
+            onAboutClick = {},
+            onPrivacyPolicyClick = {},
             onLogoutClick = {},
             onDismissLogoutDialog = {},
             onConfirmLogout = {},
