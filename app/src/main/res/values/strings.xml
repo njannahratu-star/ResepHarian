@@ -207,7 +207,7 @@
     <string name="settings_section_account">Akun</string>
     <string name="settings_about_button">Tentang Aplikasi</string>
     <string name="settings_privacy_policy_button">Kebijakan Privasi</string>
-    <string name="settings_privacy_policy_url"></string>
+    <string name="settings_privacy_policy_url">https://njannahratu-star.github.io/ResepHarian/</string>
     <string name="settings_privacy_policy_unavailable">URL kebijakan privasi belum tersedia.</string>
     <string name="settings_privacy_policy_open_failed">Tidak ada aplikasi yang dapat membuka tautan kebijakan privasi.</string>
     <string name="settings_about_icon_description">Ikon aplikasi ResepHarian</string>
