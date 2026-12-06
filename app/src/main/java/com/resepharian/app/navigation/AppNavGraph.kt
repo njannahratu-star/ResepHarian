@@ -270,11 +270,20 @@ fun AppNavGraph(
                 ProfileScreen(
                     onNavigateToLogin = {
                         navController.navigateToLoginClearingBackStack()
+                    },
+                    onNavigateToAbout = {
+                        navController.navigate(Routes.ABOUT) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
             composable(route = Routes.ABOUT) {
-                AboutScreen()
+                AboutScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
             }
         }
     }
